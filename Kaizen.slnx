@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/Plugins/" >
+    <Project Path="Kaizen.SDK/Kaizen.SDK.csproj" />
+    <Project Path="Kaizen.Plugin/Kaizen.Plugin.csproj" />
+  </Folder>
+
+  <Folder Name="/Proton/" >
+    <Project Path="Kaizen.ProtonPrefixes/Kaizen.ProtonPrefixes.csproj" />
+    <Project Path="Kaizen.ProtonPrefixes.Tests/Kaizen.ProtonPrefixes.Tests.csproj" />
+  </Folder>
+
+  <Folder Name="/Shared/" >
+    <Project Path="Kaizen.Core/Kaizen.Core.csproj" />
+    <Project Path="Kaizen.Application/Kaizen.Application.csproj" />
+  </Folder>
+
+  <Folder Name="/UI/" >
+    <Project Path="ShadowUI/ShadowUI.csproj" />
+  </Folder>
+
+
+
+  <Project Path="Kaizen/Kaizen.csproj" />
+</Solution>

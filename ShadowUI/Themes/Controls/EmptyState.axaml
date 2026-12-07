@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI">
+
+    <!-- EmptyState theme: empty state with an icon, title, description and action button -->
+    <ControlTheme x:Key="{x:Type shadowui:EmptyState}" TargetType="shadowui:EmptyState">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="24" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel HorizontalAlignment="Center" Spacing="12">
+
+                    <!-- icon -->
+                    <ContentPresenter Name="PART_Icon" Margin="0,0,0,4" HorizontalAlignment="Center"
+                            Content="{TemplateBinding Icon}" />
+
+                    <!-- title -->
+                    <TextBlock Name="PART_Title" Text="{TemplateBinding Title}" Classes="h3" TextAlignment="Center"
+                            Foreground="{DynamicResource ShadowForegroundBrush}"
+                            IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                    <!-- description -->
+                    <TextBlock Name="PART_Description" MaxWidth="360" Text="{TemplateBinding Description}"
+                            Classes="muted" TextAlignment="Center" TextWrapping="Wrap"
+                            Foreground="{DynamicResource ShadowMutedForegroundBrush}"
+                            IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                    <!-- action button: hidden when ActionContent is null -->
+                    <Button Name="PART_ActionButton" Margin="0,4,0,0" HorizontalAlignment="Center"
+                            Content="{TemplateBinding ActionContent}" Command="{TemplateBinding ActionCommand}"
+                            IsVisible="{TemplateBinding ActionContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,47 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI">
+
+    <!-- Field: input control wrapper with a label, content, and hint/error -->
+    <ControlTheme x:Key="{x:Type shadowui:Field}" TargetType="shadowui:Field">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Vertical">
+
+                    <!-- label -->
+                    <StackPanel Margin="0,0,0,6" Orientation="Horizontal" Spacing="2"
+                            IsVisible="{Binding Path=Label, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <ContentPresenter Name="PART_Label" VerticalAlignment="Center" Content="{TemplateBinding Label}"
+                                Foreground="{DynamicResource ShadowForegroundBrush}" FontSize="14"
+                                FontWeight="Medium" />
+                        <TextBlock Name="PART_Required" VerticalAlignment="Center" Text="*"
+                                Foreground="{DynamicResource ShadowDestructiveBrush}" FontSize="14" FontWeight="Medium"
+                                IsVisible="{TemplateBinding IsRequired}" />
+                    </StackPanel>
+
+                    <!-- main control -->
+                    <ContentPresenter Name="PART_Content" HorizontalAlignment="Stretch"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+
+                    <!-- hint / error -->
+                    <TextBlock Name="PART_HintText" Margin="0,4,0,0" Text="{TemplateBinding HintText}"
+                            Foreground="{DynamicResource ShadowMutedForegroundBrush}" FontSize="14" TextWrapping="Wrap"
+                            IsVisible="{TemplateBinding HintText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                    <TextBlock Name="PART_ErrorMessage" Margin="0,4,0,0" Text="{TemplateBinding ErrorMessage}"
+                            Foreground="{DynamicResource ShadowDestructiveBrush}" FontSize="14" TextWrapping="Wrap"
+                            IsVisible="False" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- on error: hide the hint, show the error message -->
+        <Style Selector="^:error /template/ TextBlock#PART_HintText">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:error /template/ TextBlock#PART_ErrorMessage">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

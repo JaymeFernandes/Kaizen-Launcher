@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ControlTheme x:Key="{x:Type RadioButton}" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Panel VerticalAlignment="Center">
+                        <Border Name="PART_Box" Width="16" Height="16" VerticalAlignment="Center" CornerRadius="9999"
+                                Background="{DynamicResource ShadowInputBackgroundBrush}"
+                                BorderBrush="{DynamicResource ShadowInputBrush}" BorderThickness="1"
+                                BoxShadow="{DynamicResource ShadowShadowXs}">
+                            <Border.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                                </Transitions>
+                            </Border.Transitions>
+                            <Ellipse Name="PART_Dot" Width="8" Height="8" HorizontalAlignment="Center"
+                                    VerticalAlignment="Center" Fill="{DynamicResource ShadowPrimaryBrush}" Opacity="0"
+                                    RenderTransform="scale(0)">
+                                <Ellipse.Transitions>
+                                    <Transitions>
+                                        <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                                        <TransformOperationsTransition Easing="BackEaseOut" Property="RenderTransform"
+                                                Duration="0:0:0.15" />
+                                    </Transitions>
+                                </Ellipse.Transitions>
+                            </Ellipse>
+                        </Border>
+                        <Border Name="PART_FocusRing" Margin="{DynamicResource ShadowFocusRingMargin}"
+                                BorderThickness="{DynamicResource ShadowFocusRingThickness}" CornerRadius="9999"
+                                BorderBrush="{DynamicResource ShadowFocusRingBrush}" IsVisible="False"
+                                IsHitTestVisible="False" />
+                    </Panel>
+                    <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Content}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+        <!-- shadcn: the radio border stays border-input even when checked -->
+        <Style Selector="^:checked /template/ Ellipse#PART_Dot">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="RenderTransform" Value="scale(1)" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Box">
+            <Setter Property="BorderBrush" Value="{DynamicResource ShadowRingBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

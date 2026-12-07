@@ -1,0 +1,125 @@
+
+<UserControl x:Class="Kaizen.Views.App.LibraryPage" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:vm="using:Kaizen.ViewModels.App"
+        xmlns:mode="using:Kaizen.Core.Models.Apps" xmlns:kaizen="https://Kaizen.gg" xmlns:shadow="using:ShadowUI"
+        x:Name="Root" mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450" x:DataType="vm:LibraryPageViewModel">
+
+    <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" Margin="20,20,20,0" RowDefinitions="Auto,Auto" RowSpacing="20">
+
+            <Grid Grid.Row="0" ColumnSpacing="10" ColumnDefinitions="*,Auto">
+
+                <TextBox PlaceholderText="Pesquisar na biblioteca">
+                    <TextBox.InnerLeftContent>
+                        <LucideIcon Kind="Search" Size="16" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+
+                <Button Grid.Column="1" Classes="icon outline">
+                    <LucideIcon VerticalAlignment="Center" Kind="Funnel" Size="16" />
+                </Button>
+            </Grid>
+
+            <!-- Organização -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+
+                    <ComboBox Width="150" SelectedItem="{Binding CurrentLayout}" ItemsSource="{Binding Layouts}">
+
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="vm:PageLayoutBase">
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <LucideIcon Kind="{Binding Icon}" Size="16" />
+                                    <TextBlock Text="{Binding Name}" Classes="muted" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="20">
+
+                    <StackPanel Spacing="10" Orientation="Horizontal">
+
+                        <TextBlock VerticalAlignment="Center" Classes="muted" Text="Ordenar por" />
+
+                        <ComboBox>
+                            <ComboBoxItem IsSelected="True">
+                                Título (A - Z)
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                Jogados Recentemente
+                            </ComboBoxItem>
+                            <ComboBoxItem>
+                                Mais Jogados
+                            </ComboBoxItem>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Spacing="10" Orientation="Horizontal">
+
+                        <Button Classes="icon outline">
+                            <LucideIcon Kind="Plus" Size="16" />
+                        </Button>
+
+                        <Button Classes="icon outline">
+                            <LucideIcon Kind="RefreshCw" Size="16" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" Margin="20,10,20,10" ClipToBounds="False" HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+
+            <ContentControl HorizontalAlignment="{Binding LibraryHorizontalAlignment}" Content="{Binding CurrentLayout}">
+                <ContentControl.DataTemplates>
+                    <DataTemplate x:DataType="vm:PageGridLayout">
+                        <ItemsControl Margin="0, 10" ItemsSource="{Binding Applications}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal"
+                                            ItemSpacing="10" LineSpacing="10" ItemsAlignment="Start" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="mode:LocalGameObject">
+                                    <kaizen:LibraryCardGrid GameObject="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DataTemplate>
+
+                    <DataTemplate x:DataType="vm:PageDetailsLayout">
+                        <Panel>
+                            <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="Tab 2" />
+                        </Panel>
+                    </DataTemplate>
+
+                    <DataTemplate x:DataType="vm:PageGameLayout">
+                        <ItemsControl Margin="24,16" ItemsSource="{Binding Applications}">
+
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal"
+                                            ItemSpacing="16" LineSpacing="16" ItemsAlignment="Start" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="mode:LocalGameObject">
+                                    <kaizen:LibraryGameCard GameObject="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DataTemplate>
+                </ContentControl.DataTemplates>
+            </ContentControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

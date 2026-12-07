@@ -1,0 +1,174 @@
+using System.Collections;
+using Kaizen.ProtonPrefixes.Internal;
+using Kaizen.ProtonPrefixes.Models;
+using Kaizen.ProtonPrefixes.Models.Options;
+
+namespace Kaizen.ProtonPrefixes.Proton;
+
+/// <summary>
+/// Builds environment variable dictionaries for running Proton and Wine tools against a prefix.
+/// </summary>
+public static class ProtonEnvironmentBuilder
+{
+    /// <summary>
+    /// Builds a complete process environment dictionary for the given prefix and Proton installation.
+    /// </summary>
+    /// <param name="layout">The resolved prefix layout.</param>
+    /// <param name="proton">The Proton installation to use.</param>
+    /// <param name="options">Optional launch options controlling verbs, overrides, and logging.</param>
+    /// <param name="runtime">Optional Steam Linux Runtime installation when wrapping Proton in a container runtime.</param>
+    /// <param name="baseEnvironment">Optional base environment variables; defaults to the current process environment.</param>
+    /// <returns>A mutable dictionary of environment variables ready to pass to <see cref="System.Diagnostics.ProcessStartInfo"/>.</returns>
+    public static Dictionary<string, string?> Build(
+        ProtonPrefixLayout layout,
+        ProtonInstallation proton,
+        ProtonLaunchOptions? options = null,
+        SteamRuntimeInstallation? runtime = null,
+        IReadOnlyDictionary<string, string?>? baseEnvironment = null)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(proton);
+
+        options ??= new ProtonLaunchOptions();
+
+        var env = new Dictionary<string, string?>(StringComparer.Ordinal);
+        if (baseEnvironment is not null)
+        {
+            foreach (KeyValuePair<string, string?> entry in baseEnvironment)
+            {
+                env[entry.Key] = entry.Value;
+            }
+        }
+        else
+        {
+            foreach (DictionaryEntry entry in Environment.GetEnvironmentVariables())
+            {
+                if (entry.Key is string key && entry.Value is string value)
+                {
+                    env[key] = value;
+                }
+            }
+        }
+
+        ProcessRunner.RemoveMissingSessionBus(env);
+
+        // Core Proton & Wine prefix paths.
+        env["STEAM_COMPAT_DATA_PATH"] = layout.RootPath;
+        env["WINEPREFIX"] = layout.WinePrefixPath;
+        env["STEAM_COMPAT_SHADER_PATH"] = layout.ShaderCachePath;
+        env["PROTONPATH"] = proton.RootPath;
+        env["PROTON_VERB"] = FormatVerb(options.Verb);
+
+        // Valve's proton script indexes os.environ["STEAM_COMPAT_CLIENT_INSTALL_PATH"] unconditionally.
+        string clientInstallPath = !string.IsNullOrWhiteSpace(options.SteamClientInstallPath)
+            ? Path.GetFullPath(LinuxNative.ExpandUserHome(options.SteamClientInstallPath))
+            : layout.RootPath;
+        env["STEAM_COMPAT_CLIENT_INSTALL_PATH"] = clientInstallPath;
+
+        string toolPaths = runtime is not null
+            ? $"{proton.RootPath}:{runtime.RootPath}"
+            : proton.RootPath;
+        env["STEAM_COMPAT_TOOL_PATHS"] = toolPaths;
+        env["STEAM_COMPAT_MOUNTS"] = toolPaths;
+
+        if (!string.IsNullOrWhiteSpace(options.InstallPath))
+        {
+            env["STEAM_COMPAT_INSTALL_PATH"] = Path.GetFullPath(LinuxNative.ExpandUserHome(options.InstallPath));
+        }
+        else if (!env.ContainsKey("STEAM_COMPAT_INSTALL_PATH"))
+        {
+            env["STEAM_COMPAT_INSTALL_PATH"] = string.Empty;
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.GameId))
+        {
+            env["GAMEID"] = options.GameId;
+            env["UMU_ID"] = options.GameId;
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.Store))
+        {
+            env["STORE"] = options.Store;
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.SteamAppId))
+        {
+            env["STEAM_COMPAT_APP_ID"] = options.SteamAppId;
+            env["SteamAppId"] = options.SteamAppId;
+            env["SteamGameId"] = options.SteamAppId;
+        }
+
+        if (options.Architecture == PrefixArchitecture.Wow64)
+        {
+            env["PROTON_USE_WOW64"] = "1";
+            env["WINEARCH"] = "wow64";
+        }
+        else if (options.Architecture == PrefixArchitecture.Win32)
+        {
+            env["WINEARCH"] = "win32";
+        }
+        else if (options.Architecture == PrefixArchitecture.Win64)
+        {
+            env.Remove("WINEARCH");
+        }
+
+        if (options.EnableProtonLog)
+        {
+            env["PROTON_LOG"] = "1";
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.ProtonLogDirectory))
+        {
+            env["PROTON_LOG_DIR"] = Path.GetFullPath(LinuxNative.ExpandUserHome(options.ProtonLogDirectory));
+        }
+
+        if (!string.IsNullOrWhiteSpace(options.DllOverrides))
+        {
+            if (env.TryGetValue("WINEDLLOVERRIDES", out string? existingOverrides) &&
+                !string.IsNullOrWhiteSpace(existingOverrides))
+            {
+                env["WINEDLLOVERRIDES"] = $"{existingOverrides.TrimEnd(';')};{options.DllOverrides}";
+            }
+            else
+            {
+                env["WINEDLLOVERRIDES"] = options.DllOverrides;
+            }
+        }
+
+        if (options.EnvironmentVariables is not null)
+        {
+            foreach (KeyValuePair<string, string> entry in options.EnvironmentVariables)
+            {
+                if (string.IsNullOrEmpty(entry.Key) || entry.Key.Contains('\0') || entry.Key.Contains('='))
+                {
+                    throw new ArgumentException($"Invalid environment variable key '{entry.Key}'.", nameof(options));
+                }
+
+                if (entry.Value is null || entry.Value.Contains('\0'))
+                {
+                    throw new ArgumentException($"Invalid value for environment variable '{entry.Key}'.", nameof(options));
+                }
+
+                env[entry.Key] = entry.Value;
+            }
+        }
+
+        return env;
+    }
+
+    /// <summary>
+    /// Converts a <see cref="ProtonVerb"/> enum value to the exact CLI string expected by Proton.
+    /// </summary>
+    /// <param name="verb">The Proton verb.</param>
+    /// <returns>The lowercase verb string.</returns>
+    public static string FormatVerb(ProtonVerb verb) => verb switch
+    {
+        ProtonVerb.Run => "run",
+        ProtonVerb.WaitForExitAndRun => "waitforexitandrun",
+        ProtonVerb.RunInPrefix => "runinprefix",
+        ProtonVerb.DestroyPrefix => "destroyprefix",
+        ProtonVerb.GetCompatPath => "getcompatpath",
+        ProtonVerb.GetNativePath => "getnativepath",
+        _ => throw new ArgumentOutOfRangeException(nameof(verb), verb, "Unsupported Proton verb.")
+    };
+}

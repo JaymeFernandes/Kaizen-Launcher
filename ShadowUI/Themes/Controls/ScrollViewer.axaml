@@ -1,0 +1,66 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI">
+    <!-- Standalone ScrollViewer template (no FluentTheme), behavior ported from ShadUI:
+         scrollbars overlay the content (no reserved gutter, so content does not shift
+         when a bar appears). The thumbs widen only on direct hover over the bar
+         itself — see ScrollBar.axaml. -->
+    <ControlTheme x:Key="{x:Type ScrollViewer}" TargetType="ScrollViewer">
+        <!-- Transparent (not null): the ScrollContentPresenter must hit-test across its full area, otherwise the mouse wheel over empty spots falls through -->
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="shadowui:SmoothScrollAssist.IsEnabled" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <ScrollContentPresenter Name="PART_ContentPresenter" Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
+                            HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"
+                            VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}"
+                            VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
+                            ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                        <ScrollContentPresenter.GestureRecognizers>
+                            <ScrollGestureRecognizer CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
+                                    CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
+                                    IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}" />
+                        </ScrollContentPresenter.GestureRecognizers>
+                    </ScrollContentPresenter>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+                        <ScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.Column="0"
+                                Orientation="Horizontal" />
+                        <ScrollBar Name="PART_VerticalScrollBar" Grid.Row="0" Grid.Column="1" Orientation="Vertical" />
+                        <Panel Name="PART_ScrollBarsSeparator" Grid.Row="1" Grid.Column="1" Background="Transparent" />
+                    </Grid>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- gutter: scrollbars get their own reserved column/row instead of overlaying.
+             For dropdown lists (ComboBox, CommandPalette, ...) where an overlay bar
+             would sit on top of the items. -->
+        <Style Selector="^.gutter">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+                        <ScrollContentPresenter Name="PART_ContentPresenter" Grid.Row="0" Grid.Column="0"
+                                Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+                                HorizontalSnapPointsAlignment="{TemplateBinding HorizontalSnapPointsAlignment}"
+                                HorizontalSnapPointsType="{TemplateBinding HorizontalSnapPointsType}"
+                                VerticalSnapPointsAlignment="{TemplateBinding VerticalSnapPointsAlignment}"
+                                VerticalSnapPointsType="{TemplateBinding VerticalSnapPointsType}"
+                                ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                            <ScrollContentPresenter.GestureRecognizers>
+                                <ScrollGestureRecognizer CanHorizontallyScroll="{Binding CanHorizontallyScroll, ElementName=PART_ContentPresenter}"
+                                        CanVerticallyScroll="{Binding CanVerticallyScroll, ElementName=PART_ContentPresenter}"
+                                        IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_ContentPresenter}" />
+                            </ScrollContentPresenter.GestureRecognizers>
+                        </ScrollContentPresenter>
+                        <ScrollBar Name="PART_HorizontalScrollBar" Grid.Row="1" Grid.Column="0"
+                                Orientation="Horizontal" />
+                        <ScrollBar Name="PART_VerticalScrollBar" Grid.Row="0" Grid.Column="1" Orientation="Vertical" />
+                        <Panel Name="PART_ScrollBarsSeparator" Grid.Row="1" Grid.Column="1" Background="Transparent" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

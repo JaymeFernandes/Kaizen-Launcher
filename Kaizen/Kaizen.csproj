@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AsyncImageLoader.Avalonia" Version="4.0.1-nightly.1" />
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+    <PackageReference Include="FluentIcons.Avalonia" Version="2.1.345" />
+    <PackageReference Include="LiveMarkdown.Avalonia" Version="2.8.0" />
+    <PackageReference Include="Lucide.Avalonia" Version="0.2.32" />
+    <PackageReference Include="Markdown.Avalonia" Version="12.0.2" />
+    <PackageReference Include="MemoryPack" Version="1.22.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
+    <PackageReference Include="ProMarkdown" Version="0.3.0" />
+    <PackageReference Include="ProMarkdown.Plugin.Alerts" Version="0.3.0" />
+    <PackageReference Include="ProMarkdown.Plugin.SyntaxHighlighting" Version="0.3.0" />
+    <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
+    <PackageReference Include="ReactiveUI.Avalonia.Microsoft.Extensions.DependencyInjection" Version="12.1.9" />
+    <PackageReference Include="ReverseMarkdown" Version="6.3.1" />
+    <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ShadowUI\ShadowUI.csproj" />
+    <ProjectReference Include="..\Kaizen.Application\Kaizen.Application.csproj" />
+    <ProjectReference Include="..\Kaizen.Core\Kaizen.Core.csproj" />
+  </ItemGroup>
+</Project>

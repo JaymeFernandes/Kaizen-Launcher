@@ -1,0 +1,81 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:md="using:Markdown.Avalonia" xmlns:ctxt="using:ColorTextBlock.Avalonia">
+
+    <Style Selector="ctxt|CTextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+    </Style>
+
+    <!-- Headings -->
+    <Style Selector="ctxt|CTextBlock.Heading1">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize3Xl}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="Margin" Value="0,6" />
+    </Style>
+
+    <Style Selector="ctxt|CTextBlock.Heading2">
+        <Setter Property="FontSize" Value="{DynamicResource FontSize2Xl}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,4" />
+    </Style>
+
+    <Style Selector="ctxt|CTextBlock.Heading3">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeXl}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="ctxt|CTextBlock.Heading4">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeL}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="ctxt|CTextBlock.Heading5">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeL}" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <Style Selector="ctxt|CTextBlock.Heading6">
+        <Setter Property="FontSize" Value="{DynamicResource FontSizeL}" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource ShadowMutedForegroundBrush}" />
+    </Style>
+
+    <!-- Blockquote -->
+    <!--<Style Selector="Section.quoteBlock">-->
+    <!--    <Setter Property="Background" Value="{DynamicResource ShadowCardBrush}" />-->
+    <!--    <Setter Property="BorderBrush" Value="{DynamicResource ShadowAccentBrush}" />-->
+    <!--    <Setter Property="BorderThickness" Value="4,0,0,0" />-->
+    <!--    <Setter Property="CornerRadius" Value="4" />-->
+    <!--    <Setter Property="Margin" Value="0,8" />-->
+    <!--    <Setter Property="Padding" Value="8,6" />-->
+    <!--</Style>-->
+
+    <!-- Inline code -->
+    <!--<Style Selector="RichRun.code">-->
+    <!--    <Setter Property="FontFamily"-->
+    <!--            Value="{DynamicResource FontFamilyMonospace}" />-->
+    <!--    <Setter Property="FontSize" Value="{DynamicResource FontSizeS}" />-->
+    <!--    <Setter Property="Foreground"-->
+    <!--            Value="{DynamicResource ShadowAccentForegroundBrush}" />-->
+    <!--    <Setter Property="Background"-->
+    <!--            Value="{DynamicResource ShadowCardBrush}" />-->
+    <!--</Style>-->
+
+
+    <!-- Links -->
+    <Style Selector="ctxt|CHyperlink">
+        <Setter Property="Foreground" Value="{DynamicResource ShadowAccentForegroundBrush}" />
+    </Style>
+
+    <Style Selector="ctxt|CImage.Tall">
+        <Setter Property="LayoutWidth" Value="50" />
+        <Setter Property="LayoutHeight" Value="100" />
+    </Style>
+    <Style Selector="ctxt|CImage.Wide">
+        <Setter Property="LayoutWidth" Value="100" />
+        <Setter Property="LayoutHeight" Value="50" />
+    </Style>
+    <Style Selector="ctxt|CImage.Small">
+        <Setter Property="LayoutWidth" Value="50" />
+        <Setter Property="LayoutHeight" Value="50" />
+    </Style>
+</Styles>

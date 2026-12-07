@@ -1,0 +1,144 @@
+<UserControl x:Class="Kaizen.Controls.Caroucel.DetailsCaroucel" xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:Kaizen.ViewModels.App.Components.Caroucel" xmlns:image="using:AsyncImageLoader" x:Name="Root"
+    mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="900" Container.Name="DetailsContainer"
+    Container.Sizing="Width">
+    <Grid x:DataType="vm:DetailsCaroucelViewModel" DataContext="{Binding ViewModel, ElementName=Root}"
+        RowDefinitions="Auto, Auto">
+        <Panel Grid.Row="0" VerticalAlignment="Top">
+            <Carousel x:Name="Caroucel" HorizontalAlignment="Center" SelectedIndex="{Binding Index}"
+                ItemsSource="{Binding Images}">
+                <Carousel.PageTransition>
+                    <CompositePageTransition>
+                        <PageSlide Orientation="Horizontal" Duration="0:00:0.400" />
+                    </CompositePageTransition>
+                </Carousel.PageTransition>
+
+                <Carousel.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <image:AdvancedImage CornerRadius="16" Stretch="Uniform" Source="{Binding}" />
+                    </DataTemplate>
+                </Carousel.ItemTemplate>
+            </Carousel>
+
+            <Border Width="{Binding #Caroucel.Bounds.Width}" Padding="20">
+                <Panel>
+                    <Button Width="50" Height="50" Padding="0" HorizontalAlignment="Left" CornerRadius="100"
+                        Classes="icon secondary" Command="{Binding PreviusCommand}">
+                        <LucideIcon HorizontalAlignment="Center" VerticalAlignment="Center" Kind="ChevronLeft"
+                            Size="28" />
+                    </Button>
+
+                    <Button Width="50" Height="50" Padding="0" HorizontalAlignment="Right" CornerRadius="100"
+                        Classes="icon secondary" Command="{Binding NextCommand}">
+                        <LucideIcon HorizontalAlignment="Center" VerticalAlignment="Center" Kind="ChevronRight"
+                            Size="28" />
+                    </Button>
+                </Panel>
+
+                <Border.Styles>
+                    <Style Selector="Border Panel">
+                        <Setter Property="Transitions">
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                            </Transitions>
+                        </Setter>
+                    </Style>
+
+                    <Style Selector="Border Panel">
+                        <Setter Property="Opacity" Value="0" />
+                    </Style>
+
+                    <Style Selector="Border:pointerover Panel">
+                        <Setter Property="Opacity" Value="1" />
+                    </Style>
+                </Border.Styles>
+            </Border>
+        </Panel>
+
+        <Border Grid.Row="1" Width="{Binding #Caroucel.Bounds.Width}" Padding="20">
+            <Grid Grid.Row="1" ColumnSpacing="20" ColumnDefinitions="Auto, *, Auto">
+                <Button Padding="0" HorizontalAlignment="Left" CornerRadius="100" Classes="icon secondary"
+                    IsVisible="{Binding CanScroll}" Command="{Binding PreviusCommand}">
+                    <LucideIcon HorizontalAlignment="Center" VerticalAlignment="Center" Kind="ChevronLeft" Size="28" />
+                </Button>
+
+                <ScrollViewer x:Name="ThumbnailScroll" Grid.Column="1" HorizontalScrollBarVisibility="Hidden"
+                    VerticalScrollBarVisibility="Disabled" ScrollChanged="OnThumbnailScrollChanged">
+
+                    <ItemsControl ItemsSource="{Binding Images}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="10" Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="x:String">
+                                <image:AdvancedImage Width="130" MaxHeight="100" CornerRadius="10" Source="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+
+                <Button Grid.Column="2" Padding="0" HorizontalAlignment="Right" CornerRadius="100"
+                    Classes="icon secondary" Command="{Binding NextCommand}" IsVisible="{Binding CanScroll}">
+                    <LucideIcon HorizontalAlignment="Center" VerticalAlignment="Center" Kind="ChevronRight" Size="28" />
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+
+    <UserControl.Styles>
+        <ContainerQuery Name="DetailsContainer" Query="max-width:500">
+            <Style Selector="Carousel#Caroucel">
+                <Setter Property="Width" Value="400" />
+                <Setter Property="Height" Value="240" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="DetailsContainer" Query="min-width:501">
+            <Style Selector="Carousel#Caroucel">
+                <Setter Property="Width" Value="500" />
+                <Setter Property="Height" Value="320" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="DetailsContainer" Query="min-width:801">
+            <Style Selector="Carousel#Caroucel">
+                <Setter Property="Width" Value="650" />
+                <Setter Property="Height" Value="400" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="DetailsContainer" Query="min-width:1101">
+            <Style Selector="Carousel#Caroucel">
+                <Setter Property="Width" Value="750" />
+                <Setter Property="Height" Value="480" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="DetailsContainer" Query="min-width:1401">
+            <Style Selector="Carousel#Caroucel">
+                <Setter Property="Width" Value="850" />
+                <Setter Property="Height" Value="540" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="DetailsContainer" Query="min-width:1701">
+            <Style Selector="Carousel#Caroucel">
+                <Setter Property="Width" Value="950" />
+                <Setter Property="Height" Value="600" />
+            </Style>
+        </ContainerQuery>
+
+        <ContainerQuery Name="DetailsContainer" Query="min-width:2001">
+            <Style Selector="Carousel#Caroucel">
+                <Setter Property="Width" Value="1100" />
+                <Setter Property="Height" Value="680" />
+            </Style>
+        </ContainerQuery>
+    </UserControl.Styles>
+</UserControl>

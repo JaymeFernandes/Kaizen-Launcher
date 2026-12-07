@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="{x:Type ProgressBar}" TargetType="ProgressBar">
+        <Setter Property="Foreground" Value="{DynamicResource ShadowPrimaryBrush}" />
+        <Setter Property="Background" Value="{DynamicResource ShadowPrimary20Brush}" />
+        <Setter Property="MinHeight" Value="8" />
+        <!-- MinWidth is required: without it the ProgressBar collapses to zero in shrink containers
+             (HorizontalAlignment=Left etc.); Fluent had the same default -->
+        <Setter Property="MinWidth" Value="200" />
+        <Setter Property="CornerRadius" Value="9999" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Border" MinWidth="{TemplateBinding MinWidth}" MinHeight="{TemplateBinding MinHeight}"
+                        Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}">
+                    <Panel>
+                        <Border Name="PART_Indicator" HorizontalAlignment="Left"
+                                Background="{TemplateBinding Foreground}"
+                                CornerRadius="{TemplateBinding CornerRadius}" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:indeterminate /template/ Border#PART_Indicator">
+            <Style.Animations>
+                <Animation IterationCount="INFINITE" Easing="SineEaseInOut" Duration="0:0:1.5">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="TranslateTransform.X" Value="-100" />
+                        <Setter Property="Width" Value="40" />
+                    </KeyFrame>
+                    <KeyFrame Cue="50%">
+                        <Setter Property="TranslateTransform.X" Value="0" />
+                        <Setter Property="Width" Value="80" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="TranslateTransform.X" Value="100" />
+                        <Setter Property="Width" Value="40" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

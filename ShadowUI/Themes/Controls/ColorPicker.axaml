@@ -1,0 +1,326 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI" xmlns:conv="using:Avalonia.Controls.Converters">
+
+    <!-- Checkered pattern for alpha/transparency areas -->
+    <VisualBrush x:Key="ShadowColorCheckeredBrush" TileMode="Tile" DestinationRect="0,0,8,8" Stretch="Uniform">
+        <VisualBrush.Visual>
+            <Image Width="8" Height="8">
+                <Image.Source>
+                    <DrawingImage>
+                        <DrawingImage.Drawing>
+                            <DrawingGroup>
+                                <GeometryDrawing Brush="Transparent" Geometry="M0,0 L2,0 2,2, 0,2Z" />
+                                <GeometryDrawing Brush="#19808080" Geometry="M0,1 L2,1 2,2, 1,2 1,0 0,0Z" />
+                            </DrawingGroup>
+                        </DrawingImage.Drawing>
+                    </DrawingImage>
+                </Image.Source>
+            </Image>
+        </VisualBrush.Visual>
+    </VisualBrush>
+
+    <!-- Thumb used by ColorSlider -->
+    <ControlTheme x:Key="ShadowColorSliderThumbTheme" TargetType="Thumb">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ShadowForegroundBrush}" />
+        <Setter Property="BorderThickness" Value="3" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ColorSlider: hue / alpha strip -->
+    <ControlTheme x:Key="{x:Type ColorSlider}" TargetType="ColorSlider">
+        <Style Selector="^:horizontal">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="{x:Type ColorSlider}">
+                    <Border BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <Border Height="{Binding ElementName=PART_Track, Path=Bounds.Height}"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                    Background="{StaticResource ShadowColorCheckeredBrush}" CornerRadius="10" />
+                            <Border Height="{Binding ElementName=PART_Track, Path=Bounds.Height}"
+                                    HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                                    Background="{TemplateBinding Background}" CornerRadius="10" />
+                            <Track Name="PART_Track" Height="20" HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Center"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Maximum="{TemplateBinding Maximum}" Minimum="{TemplateBinding Minimum}"
+                                    Orientation="Horizontal" Value="{TemplateBinding Value, Mode=TwoWay}">
+                                <Track.DecreaseButton>
+                                    <RepeatButton Name="PART_DecreaseButton" HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" Background="Transparent" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Name="FocusTarget" Margin="0,-10" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton Name="PART_IncreaseButton" HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" Background="Transparent" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Name="FocusTarget" Margin="0,-10" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseButton>
+                                <Thumb Name="ColorSliderThumb" Width="{TemplateBinding Height}"
+                                        Height="{TemplateBinding Height}" Margin="0" Padding="0"
+                                        DataContext="{TemplateBinding Value}"
+                                        Theme="{DynamicResource ShadowColorSliderThumbTheme}" />
+                            </Track>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^:vertical">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Template">
+                <ControlTemplate TargetType="{x:Type ColorSlider}">
+                    <Border BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid Margin="{TemplateBinding Padding}">
+                            <Border Width="{Binding ElementName=PART_Track, Path=Bounds.Width}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                                    Background="{StaticResource ShadowColorCheckeredBrush}" CornerRadius="10" />
+                            <Border Width="{Binding ElementName=PART_Track, Path=Bounds.Width}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                                    Background="{TemplateBinding Background}" CornerRadius="10" />
+                            <Track Name="PART_Track" Width="20" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                    Maximum="{TemplateBinding Maximum}" Minimum="{TemplateBinding Minimum}"
+                                    Orientation="Vertical" Value="{TemplateBinding Value, Mode=TwoWay}">
+                                <Track.DecreaseButton>
+                                    <RepeatButton Name="PART_DecreaseButton" HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" Background="Transparent" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Name="FocusTarget" Margin="-10,0" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton Name="PART_IncreaseButton" HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" Background="Transparent" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Name="FocusTarget" Margin="-10,0" Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseButton>
+                                <Thumb Name="ColorSliderThumb" Width="{TemplateBinding Width}"
+                                        Height="{TemplateBinding Width}" Margin="0" Padding="0"
+                                        DataContext="{TemplateBinding Value}"
+                                        Theme="{DynamicResource ShadowColorSliderThumbTheme}" />
+                            </Track>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^:dark-selector /template/ Thumb#ColorSliderThumb">
+            <Setter Property="BorderBrush" Value="#E4000000" />
+        </Style>
+        <Style Selector="^:light-selector /template/ Thumb#ColorSliderThumb">
+            <Setter Property="BorderBrush" Value="#FFFFFF" />
+        </Style>
+    </ControlTheme>
+
+    <!-- ColorSpectrum: 2D hue/saturation/value box (Box shape only) -->
+    <ControlTheme x:Key="{x:Type ColorSpectrum}" TargetType="ColorSpectrum">
+        <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusSm}" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="{x:Type ColorSpectrum}">
+                <Panel Name="PART_LayoutRoot" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                    <Panel Name="PART_SizingPanel" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <Border ClipToBounds="True" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Rectangle Name="PART_SpectrumRectangle" HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch" IsHitTestVisible="False" />
+                        </Border>
+                        <Border ClipToBounds="True" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Rectangle Name="PART_SpectrumOverlayRectangle" HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch" IsHitTestVisible="False" />
+                        </Border>
+                        <!-- Ring shapes — hidden, Box mode only -->
+                        <Ellipse Name="PART_SpectrumEllipse" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                IsVisible="False" IsHitTestVisible="False" />
+                        <Ellipse Name="PART_SpectrumOverlayEllipse" HorizontalAlignment="Stretch"
+                                VerticalAlignment="Stretch" IsVisible="False" IsHitTestVisible="False" />
+                        <Border ClipToBounds="True" CornerRadius="{TemplateBinding CornerRadius}">
+                            <Canvas Name="PART_InputTarget" Background="Transparent">
+                                <Panel Name="PART_SelectionEllipsePanel" ToolTip.Placement="Top"
+                                        ToolTip.VerticalOffset="-10">
+                                    <Ellipse Name="FocusEllipse" Margin="-2" HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" IsHitTestVisible="False" StrokeThickness="2" />
+                                    <Ellipse Name="SelectionEllipse" HorizontalAlignment="Stretch"
+                                            VerticalAlignment="Stretch" IsHitTestVisible="False" StrokeThickness="2" />
+                                </Panel>
+                            </Canvas>
+                        </Border>
+                    </Panel>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^ /template/ Panel#PART_SelectionEllipsePanel">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+        </Style>
+        <Style Selector="^ /template/ Ellipse#FocusEllipse">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="Stroke" Value="#FFFFFF" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Ellipse#FocusEllipse">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^ /template/ Ellipse#SelectionEllipse">
+            <Setter Property="Stroke" Value="#E4000000" />
+        </Style>
+        <Style Selector="^:light-selector /template/ Ellipse#FocusEllipse">
+            <Setter Property="Stroke" Value="#E4000000" />
+        </Style>
+        <Style Selector="^:light-selector /template/ Ellipse#SelectionEllipse">
+            <Setter Property="Stroke" Value="#FFFFFF" />
+        </Style>
+    </ControlTheme>
+
+
+    <!-- Trigger styled as an input field (like Select), NOT a default Button: the default
+         Button theme tints PART_Border with the primary hover brush on pointerover, which
+         reads as a stray colored fill. Here: transparent bg + input border + subtle input
+         hover + focus ring, matching TextBox/ComboBox. -->
+    <ControlTheme x:Key="ShadowColorTriggerTheme" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ShadowInputBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusMd}" />
+        <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Border" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" BoxShadow="{DynamicResource ShadowShadowXs}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Name="PART_ContentPresenter" Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}" />
+                    </Border>
+                    <Border Name="PART_FocusRing" Margin="{DynamicResource ShadowFocusRingMargin}"
+                            BorderThickness="{DynamicResource ShadowFocusRingThickness}"
+                            CornerRadius="{DynamicResource ShadowRadiusFocusMd}"
+                            BorderBrush="{DynamicResource ShadowFocusRingBrush}" IsVisible="False"
+                            IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowInputHoverBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource ShadowRingBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type shadowui:ColorPicker}" TargetType="shadowui:ColorPicker">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid>
+                    <Button Name="PART_Trigger" Height="36" Padding="10,0" HorizontalContentAlignment="Left"
+                            Theme="{StaticResource ShadowColorTriggerTheme}">
+                        <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                            <Border Name="PART_Swatch" Width="18" Height="18" CornerRadius="4"
+                                    BorderBrush="{DynamicResource ShadowBorderBrush}" BorderThickness="1" />
+                            <TextBlock Name="PART_Hex" VerticalAlignment="Center" FontSize="13" />
+                        </StackPanel>
+                    </Button>
+
+                    <Popup Name="PART_Popup" PlacementTarget="{Binding ElementName=PART_Trigger}"
+                            Placement="BottomEdgeAlignedLeft" VerticalOffset="4" IsLightDismissEnabled="True"
+                            WindowManagerAddShadowHint="False">
+                        <Border Padding="12" Background="{DynamicResource ShadowPopoverBrush}"
+                                BorderBrush="{DynamicResource ShadowBorderBrush}" BorderThickness="1"
+                                CornerRadius="{DynamicResource ShadowRadiusMd}"
+                                BoxShadow="{DynamicResource ShadowShadowMd}">
+                            <Border.Resources>
+                                <conv:ColorToHexConverter x:Key="HexConverter" />
+                            </Border.Resources>
+                            <StackPanel Width="220" Spacing="12">
+                                <!-- 2D saturation/brightness square -->
+                                <Border CornerRadius="{DynamicResource ShadowRadiusSm}" ClipToBounds="True"
+                                        BorderBrush="{DynamicResource ShadowBorderBrush}" BorderThickness="1">
+                                    <ColorSpectrum Name="PART_Spectrum" Height="180" MinHeight="180"
+                                            Components="SaturationValue" Shape="Box"
+                                            Color="{Binding SelectedColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+                                </Border>
+
+                                <!-- hue slider -->
+                                <ColorSlider Name="PART_Hue" Height="14" ColorModel="Hsva" ColorComponent="Component1"
+                                        IsAlphaVisible="False" IsPerceptive="False"
+                                        Color="{Binding SelectedColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" />
+
+                                <!-- preview + hex -->
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                    <Border Name="PART_PreviewLarge" Grid.Column="0" Width="34" Height="34"
+                                            CornerRadius="{DynamicResource ShadowRadiusSm}"
+                                            BorderBrush="{DynamicResource ShadowBorderBrush}" BorderThickness="1" />
+                                    <TextBox Grid.Column="1" VerticalAlignment="Stretch"
+                                            VerticalContentAlignment="Center"
+                                            Text="{Binding SelectedColor, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, Converter={StaticResource HexConverter}}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- swatch format: trigger collapses to a single square color chip (no hex label) -->
+        <Style Selector="^.swatch /template/ TextBlock#PART_Hex">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^.swatch /template/ Button#PART_Trigger">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^.swatch /template/ Border#PART_Swatch">
+            <Setter Property="Width" Value="26" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusSm}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

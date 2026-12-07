@@ -1,0 +1,144 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI" xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base">
+
+    <!-- Icon button styled like a sidebar item: padded icon + rounded inset hover -->
+    <ControlTheme x:Key="TitleBarButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusSm}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource ShadowSidebarForegroundBrush}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Border" Width="30" Height="30" HorizontalAlignment="Center"
+                        VerticalAlignment="Center" Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            Content="{TemplateBinding Content}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowSidebarAccentBrush}" />
+        </Style>
+        <!-- brighten the icon on hover -->
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Border">
+            <Setter Property="Opacity" Value="0.8" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Close button: destructive background + white icon on hover -->
+    <ControlTheme x:Key="TitleBarCloseButton" TargetType="Button" BasedOn="{StaticResource TitleBarButton}">
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowDestructiveBrush}" />
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource ShadowDestructiveForegroundBrush}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type shadowui:TitleBar}" TargetType="shadowui:TitleBar">
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Background" Value="{DynamicResource ShadowSidebarBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{DynamicResource ShadowSidebarBorderBrush}" BorderThickness="0,0,0,1">
+                    <DockPanel LastChildFill="True">
+
+                        <!-- Custom content + window control buttons -->
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+
+                            <ContentPresenter Name="PART_RightContent" VerticalAlignment="Center"
+                                    Content="{TemplateBinding RightContent}"
+                                    IsVisible="{TemplateBinding RightContent, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+
+                            <Button Name="PART_MinimizeButton" Width="46" Height="40"
+                                    Theme="{StaticResource TitleBarButton}" Focusable="False"
+                                    IsVisible="{TemplateBinding ShowMinimize}" ToolTip.Tip="Minimize">
+                                <Viewbox Width="16" Height="16">
+                                    <Path Width="24" Height="24" Data="M 4 12 H 20" Stretch="None"
+                                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                            StrokeThickness="2" StrokeLineCap="Round" />
+                                </Viewbox>
+                            </Button>
+
+                            <!-- Maximize/restore share one slot; the wrapper obeys ShowMaximize even while maximized -->
+                            <Panel IsVisible="{TemplateBinding ShowMaximize}">
+                                <!-- Maximize (visible when normal) -->
+                                <Button Name="PART_MaximizeButton" Width="46" Height="40"
+                                        Theme="{StaticResource TitleBarButton}" Focusable="False"
+                                        ToolTip.Tip="Maximize">
+                                    <Viewbox Width="16" Height="16">
+                                        <Path Width="24" Height="24" Data="M 5 5 H 19 V 19 H 5 Z" Stretch="None"
+                                                Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                StrokeThickness="2" StrokeJoin="Round" Fill="Transparent" />
+                                    </Viewbox>
+                                </Button>
+
+                                <!-- Restore (visible when maximized) -->
+                                <Button Name="PART_RestoreButton" Width="46" Height="40"
+                                        Theme="{StaticResource TitleBarButton}" Focusable="False" IsVisible="False"
+                                        ToolTip.Tip="Restore">
+                                    <Viewbox Width="16" Height="16">
+                                        <Path Width="24" Height="24" Data="M 9 3 H 21 V 15 M 3 9 H 15 V 21 H 3 Z"
+                                                Stretch="None"
+                                                Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                StrokeThickness="2" StrokeLineCap="Round" Fill="Transparent" />
+                                    </Viewbox>
+                                </Button>
+                            </Panel>
+
+                            <Button Name="PART_CloseButton" Width="46" Height="40"
+                                    Theme="{StaticResource TitleBarCloseButton}" Focusable="False"
+                                    IsVisible="{TemplateBinding ShowClose}" ToolTip.Tip="Close">
+                                <Viewbox Width="16" Height="16">
+                                    <Path Width="24" Height="24" Data="M 6 6 L 18 18 M 18 6 L 6 18" Stretch="None"
+                                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                            StrokeThickness="2" StrokeLineCap="Round" />
+                                </Viewbox>
+                            </Button>
+                        </StackPanel>
+
+                        <!-- Drag area + icon + title -->
+                        <Grid DockPanel.Dock="Left">
+                            <!-- Transparent drag surface (fills entire left area) -->
+                            <Border Name="PART_DragArea" Background="Transparent" />
+                            <!-- Icon + title (visual only, no hit test) -->
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                    Orientation="Horizontal" Spacing="7">
+                                <ContentPresenter Name="PART_Icon" Width="{TemplateBinding IconSize}"
+                                        Height="{TemplateBinding IconSize}" VerticalAlignment="Center"
+                                        Content="{TemplateBinding Icon}"
+                                        IsVisible="{TemplateBinding Icon, Converter={x:Static conv:ObjectConverters.IsNotNull}}" />
+                                <TextBlock VerticalAlignment="Center" Text="{TemplateBinding Title}"
+                                        Foreground="{DynamicResource ShadowMutedForegroundBrush}" FontSize="12"
+                                        FontWeight="Medium" LineHeight="16" IsVisible="{TemplateBinding ShowTitle}" />
+                            </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- Show restore button when maximized, hide maximize button -->
+        <Style Selector="^:maximized /template/ Button#PART_MaximizeButton">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:maximized /template/ Button#PART_RestoreButton">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

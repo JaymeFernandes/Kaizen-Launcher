@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>Kaizen.ProtonPrefixes</AssemblyName>
+    <RootNamespace>Kaizen.ProtonPrefixes</RootNamespace>
+    <Description>Independent C# Class Library for managing Proton and Wine prefixes on Linux.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kaizen.ProtonPrefixes.Tests" />
+  </ItemGroup>
+
+</Project>

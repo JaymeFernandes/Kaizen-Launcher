@@ -1,0 +1,124 @@
+<UserControl x:Class="Kaizen.Views.App.Details.DetailsPage" xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:Kaizen.ViewModels.App.Details" xmlns:image="using:AsyncImageLoader"
+    xmlns:fi="using:FluentIcons.Avalonia" xmlns:loader="using:Kaizen.Images" xmlns:shadow="using:ShadowUI"
+    xmlns:md="using:ProMarkdown.Controls" xmlns:components="https://Kaizen.gg" mc:Ignorable="d" d:DesignWidth="800"
+    d:DesignHeight="1050" x:DataType="vm:DetailsPageViewModel">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="10">
+            <Border Height="500" CornerRadius="10, 10, 0, 0">
+                <Panel>
+                    <image:AdvancedImage Loader="{x:Static loader:KaizenImageLoader.Banner}"
+                        Source="{Binding Game.Hero}" CornerRadius="0, 0, 10, 10" Stretch="UniformToFill" />
+
+                    <Border Padding="80">
+                        <image:AdvancedImage Width="400" MaxHeight="300" HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom" Loader="{x:Static loader:KaizenImageLoader.Landscape}"
+                            Source="{Binding Game.Logo}" />
+                    </Border>
+                </Panel>
+            </Border>
+
+
+
+            <Border Padding="20">
+                <StackPanel Spacing="20" Orientation="Vertical">
+                    <TextBlock Classes="h2" Text="{Binding Game.Name}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Width="200">
+                            <StackPanel Spacing="10" Orientation="Horizontal">
+                                <LucideIcon VerticalAlignment="Center" Kind="Play" Size="16" />
+
+                                <TextBlock VerticalAlignment="Center"
+                                    Foreground="{DynamicResource ShadowBackgroundBrush}" Text="Jogar" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="secondary icon">
+                            <StackPanel Spacing="5" Orientation="Horizontal">
+                                <LucideIcon VerticalAlignment="Center" Kind="Heart" Size="16" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="secondary icon">
+                            <StackPanel Spacing="5" Orientation="Horizontal">
+                                <LucideIcon VerticalAlignment="Center" Kind="LayoutGridPlus" Size="16" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Classes="secondary icon">
+                            <StackPanel Spacing="5" Orientation="Horizontal">
+                                <LucideIcon VerticalAlignment="Center" Kind="Ellipsis" Size="16" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <StackPanel.Styles>
+                            <Style Selector="fi|FluentIcon.star">
+                                <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+                            </Style>
+
+                            <Style Selector="fi|FluentIcon.star_enabled">
+                                <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+                                <Setter Property="IconVariant" Value="Filled" />
+                            </Style>
+                        </StackPanel.Styles>
+
+                        <ItemsControl ItemsSource="{Binding Stars}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="5" Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StarUI">
+                                    <fi:FluentIcon Classes.star_enabled="{Binding IsEnabled}"
+                                        Classes.star="{Binding IsEnabled, Converter={x:Static BoolConverters.Not}}"
+                                        Icon="Star" FontSize="14" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock VerticalAlignment="Center" Classes="code"
+                            Text="{Binding Score, StringFormat='{}{0:0.0}'}" />
+                    </StackPanel>
+
+                    <shadow:Card>
+                        <StackPanel Spacing="5">
+                        </StackPanel>
+                    </shadow:Card>
+
+                    <TabControl Margin="0, 20, 0, 0">
+                        <TabItem Header="Visão geral">
+                            <Border Margin="0, 20, 0, 0">
+                                <StackPanel Spacing="40">
+                                    <components:DetailsCaroucel
+                                        HorizontalAlignment="Stretch"
+                                        ItemsSource="{Binding Game.Images}" />
+
+                                    <StackPanel HorizontalAlignment="Center" MaxWidth="800" Spacing="40">
+                                        <StackPanel Spacing="10">
+                                            <TextBlock Classes="large" Text="Sobre este jogo" />
+
+                                            <md:MarkdownTextBlock x:Name="MarkdownViewer" Markdown="{Binding Details}"
+                                                FontSize="14" TextWrapping="Wrap" IsEditingEnabled="False"
+                                                Foreground="{DynamicResource ShadowForegroundBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </TabItem>
+                        <TabItem Header="Troféus">
+                        </TabItem>
+
+                        <TabItem Header="Informações" />
+                    </TabControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

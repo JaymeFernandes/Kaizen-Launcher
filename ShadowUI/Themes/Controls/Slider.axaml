@@ -1,0 +1,58 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ControlTheme x:Key="ShadowSliderThumb" TargetType="Thumb">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ShadowPrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}" BoxShadow="{DynamicResource ShadowShadowSm}"
+                        CornerRadius="9999" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="ShadowSliderRepeat" TargetType="RepeatButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" CornerRadius="9999" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+        <Setter Property="Background" Value="{DynamicResource ShadowSecondaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ShadowPrimaryBrush}" />
+        <Setter Property="MinHeight" Value="20" />
+        <!-- MinWidth is required: without it the Slider collapses to zero in shrink containers
+             (only the thumb remains, no track); Fluent had the same default -->
+        <Setter Property="MinWidth" Value="200" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="Transparent">
+                    <Grid>
+                        <Border Height="6" VerticalAlignment="Center" CornerRadius="9999"
+                                Background="{TemplateBinding Background}" />
+                        <Track Name="PART_Track" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                                Orientation="Horizontal" Value="{TemplateBinding Value, Mode=TwoWay}">
+                            <Track.DecreaseButton>
+                                <RepeatButton Name="PART_DecreaseButton" Height="6" VerticalAlignment="Center"
+                                        Theme="{StaticResource ShadowSliderRepeat}"
+                                        Background="{DynamicResource ShadowPrimaryBrush}" />
+                            </Track.DecreaseButton>
+                            <Track.IncreaseButton>
+                                <RepeatButton Name="PART_IncreaseButton" Height="6" VerticalAlignment="Center"
+                                        Theme="{StaticResource ShadowSliderRepeat}" Background="Transparent" />
+                            </Track.IncreaseButton>
+                            <Thumb Theme="{StaticResource ShadowSliderThumb}" />
+                        </Track>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

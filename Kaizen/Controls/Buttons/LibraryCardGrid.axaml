@@ -1,0 +1,56 @@
+<UserControl x:Class="Kaizen.Controls.Buttons.LibraryCardGrid" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:vm="using:Kaizen.ViewModels.App.Components.Buttons"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:image="using:AsyncImageLoader"
+        xmlns:loaders="using:Kaizen.Images" xmlns:model="using:Kaizen.Core.Models.Apps" x:Name="Root" Width="190"
+        Height="255" mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450">
+
+    <Border x:DataType="vm:LibraryCardGridViewModel" BorderThickness="3" CornerRadius="10" ClipToBounds="True"
+            Background="{DynamicResource ShadowCardBrush}" DataContext="{Binding ViewModel, ElementName=Root}">
+        <Border.Styles>
+            <Style Selector="Border:pointerover">
+                <Setter Property="BorderBrush" Value="{DynamicResource ShadowInputBrush}" />
+
+                <Style Selector="^ image|AdvancedImage">
+                    <Setter Property="Opacity" Value="0.8" />
+                </Style>
+            </Style>
+
+            <Style Selector="Border.PART_TopControls">
+                <Setter Property="Opacity" Value="0" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                    </Transitions>
+                </Setter>
+            </Style>
+
+            <Style Selector="Border:pointerover Border.PART_TopControls">
+                <Setter Property="Opacity" Value="1" />
+                <Setter Property="IsHitTestVisible" Value="True" />
+            </Style>
+        </Border.Styles>
+        <Panel>
+            <Button Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Classes="clickable"
+                    Command="{Binding OpenDetailsCommand}" CommandParameter="{Binding Game}" CornerRadius="7"
+                    ClipToBounds="True">
+                <image:AdvancedImage HorizontalAlignment="Stretch" VerticalAlignment="Stretch" CornerRadius="7"
+                        Loader="{x:Static loaders:KaizenImageLoader.Poster}" Source="{Binding Image}"
+                        Stretch="UniformToFill" />
+            </Button>
+            <Border Padding="10" Classes="PART_TopControls">
+                <Panel VerticalAlignment="Top">
+                    <Button HorizontalAlignment="Left" Classes="icon secondary">
+                        <LucideIcon Kind="Heart" Size="16" />
+                    </Button>
+
+                    <Button HorizontalAlignment="Right" Classes="icon secondary">
+                        <LucideIcon Kind="Ellipsis" Size="16" />
+                    </Button>
+                </Panel>
+            </Border>
+        </Panel>
+    </Border>
+</UserControl>

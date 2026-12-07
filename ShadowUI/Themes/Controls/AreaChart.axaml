@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI">
+
+    <!-- ControlTheme for AreaChart: base sizes only, no Template (rendering via override Render) -->
+    <ControlTheme x:Key="{x:Type shadowui:AreaChart}" TargetType="shadowui:AreaChart">
+        <Setter Property="MinHeight" Value="160" />
+        <Setter Property="MinWidth" Value="200" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </ControlTheme>
+
+    <!-- ControlTheme for PieChart -->
+    <ControlTheme x:Key="{x:Type shadowui:PieChart}" TargetType="shadowui:PieChart">
+        <Setter Property="MinHeight" Value="160" />
+        <Setter Property="MinWidth" Value="160" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </ControlTheme>
+</ResourceDictionary>

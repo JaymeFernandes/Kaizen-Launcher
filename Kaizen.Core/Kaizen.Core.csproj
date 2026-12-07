@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Lucide.Avalonia" Version="0.2.32" />
+    <PackageReference Include="MemoryPack" Version="1.22.0" />
+    <PackageReference Include="ReactiveUI.Avalonia" Version="12.1.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kaizen.SDK\Kaizen.SDK.csproj" />
+    <ProjectReference Include="..\Kaizen.ProtonPrefixes\Kaizen.ProtonPrefixes.csproj" />
+  </ItemGroup>
+
+</Project>

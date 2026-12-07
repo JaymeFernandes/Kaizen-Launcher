@@ -1,0 +1,87 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:primitives="using:Avalonia.Controls.Primitives" xmlns:shadowui="using:ShadowUI">
+
+    <ControlTheme x:Key="{x:Type shadowui:Dialog}" TargetType="shadowui:Dialog">
+        <Setter Property="ZIndex" Value="1000" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- Zero-footprint placeholder: PART_Scrim is reparented into the window's
+                     OverlayLayer at runtime so the overlay always covers the whole window,
+                     regardless of where <shadowui:Dialog> sits in the visual tree. -->
+                <Panel Name="PART_Root" IsVisible="False">
+                    <!-- Scrim (overlay), fills the window; click outside the card closes.
+                         Sized to the OverlayLayer it is reparented into (the layer is Canvas-like
+                         and does not stretch its children, so an explicit size is required). -->
+                    <Border Name="PART_Scrim" Width="{Binding $parent[primitives:OverlayLayer].Bounds.Width}"
+                            Height="{Binding $parent[primitives:OverlayLayer].Bounds.Height}" Background="#99000000"
+                            Focusable="True" IsHitTestVisible="False" Opacity="0">
+                        <Border.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                            </Transitions>
+                        </Border.Transitions>
+
+                        <!-- Card -->
+                        <Border Name="PART_Card" Width="{TemplateBinding CardWidth}"
+                                Height="{TemplateBinding CardHeight}" MinWidth="{TemplateBinding CardMinWidth}"
+                                MaxWidth="{TemplateBinding CardMaxWidth}" Margin="24" Padding="24"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Background="{DynamicResource ShadowBackgroundBrush}"
+                                BorderBrush="{DynamicResource ShadowBorderBrush}" BorderThickness="1"
+                                CornerRadius="{DynamicResource ShadowRadiusLg}"
+                                BoxShadow="{DynamicResource ShadowShadowMd}">
+                            <Border.MaxHeight>
+                                <MultiBinding Converter="{x:Static shadowui:DialogCardMaxHeightConverter.Instance}"
+                                        ConverterParameter="48">
+                                    <TemplateBinding Property="CardMaxHeight" />
+                                    <Binding Path="$parent[primitives:OverlayLayer].Bounds.Height" />
+                                </MultiBinding>
+                            </Border.MaxHeight>
+                            <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+                                <!-- Title -->
+                                <ContentPresenter Name="PART_Title" Grid.Row="0" Margin="0,0,0,20"
+                                        Content="{TemplateBinding Title}"
+                                        IsVisible="{TemplateBinding Title, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        TextElement.FontSize="18" TextElement.FontWeight="SemiBold"
+                                        TextElement.Foreground="{DynamicResource ShadowForegroundBrush}" />
+
+                                <!-- Description -->
+                                <ContentPresenter Name="PART_Description" Grid.Row="1" Margin="0,0,24,28"
+                                        Content="{TemplateBinding Description}"
+                                        IsVisible="{TemplateBinding Description, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        TextElement.FontSize="14"
+                                        TextElement.Foreground="{DynamicResource ShadowMutedForegroundBrush}"
+                                        TextBlock.TextWrapping="Wrap" />
+
+                                <!-- Body -->
+                                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                                        HorizontalScrollBarVisibility="Disabled">
+                                    <ContentPresenter Content="{TemplateBinding Content}"
+                                            ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                </ScrollViewer>
+
+                                <!-- Footer (actions) -->
+                                <ContentPresenter Name="PART_Footer" Grid.Row="3" Margin="0,20,0,0"
+                                        HorizontalContentAlignment="Right" Content="{TemplateBinding Footer}"
+                                        IsVisible="{TemplateBinding Footer, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                                <!-- Close button -->
+                                <Button Name="PART_CloseButton" Grid.Row="0" Width="28" Height="28" Margin="0,-4,-4,0"
+                                        Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Classes="ghost icon" IsVisible="{TemplateBinding ShowCloseButton}"
+                                        ToolTip.Tip="Close">
+                                    <Viewbox Width="16" Height="16">
+                                        <Path Width="24" Height="24" Data="M 6 6 L 18 18 M 18 6 L 6 18" Stretch="None"
+                                                Stroke="{DynamicResource ShadowMutedForegroundBrush}"
+                                                StrokeThickness="2" StrokeLineCap="Round" />
+                                    </Viewbox>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

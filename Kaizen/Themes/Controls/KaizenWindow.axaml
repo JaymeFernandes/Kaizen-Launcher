@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:kaizen="https://Kaizen.gg">
+    <ControlTheme x:Key="{x:Type kaizen:KaizenWindow}" TargetType="kaizen:KaizenWindow">
+        <Setter Property="WindowDecorations"
+                Value="{OnPlatform Linux=None, Windows=BorderOnly, macOS=Full, x:TypeArguments=WindowDecorations}" />
+
+        <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border ClipToBounds="True" Background="{DynamicResource ShadowBackgroundBrush}">
+                    <Panel>
+                        <Grid x:Name="PART_Root">
+                            <!-- TITLE BAR -->
+                            <Panel x:Name="PART_TitleBar" VerticalAlignment="Top" Background="Transparent">
+                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+
+                                    <Button x:Name="PART_MinimizeButton" Width="45" Height="35" Padding="0"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                            CornerRadius="0" Classes="ghost">
+
+                                        <LucideIcon HorizontalAlignment="Center" VerticalAlignment="Center" Size="16"
+                                                Kind="Minus" />
+                                    </Button>
+
+                                    <Button x:Name="PART_MaximizeButton" Width="45" Height="35" Padding="0"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                            CornerRadius="0" Classes="ghost">
+
+                                        <LucideIcon HorizontalAlignment="Center" VerticalAlignment="Center" Size="14"
+                                                Kind="{TemplateBinding MaximizeIcon}" />
+                                    </Button>
+
+                                    <Button x:Name="PART_CloseButton" Width="45" Height="35" Padding="0"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                            CornerRadius="0" Classes="close">
+
+                                        <LucideIcon HorizontalAlignment="Center" VerticalAlignment="Center" Size="16"
+                                                Kind="X" />
+                                    </Button>
+                                </StackPanel>
+                            </Panel>
+
+                            <!-- CONTENT -->
+                            <ContentPresenter HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                    Content="{TemplateBinding Content}"
+                                    ContentTemplate="{TemplateBinding ContentTemplate}" />
+                        </Grid>
+
+                        <!-- Resize Border -->
+                        <Border x:Name="PART_ResizeLeft" Width="8" HorizontalAlignment="Left"
+                                VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWestEast" />
+
+                        <Border x:Name="PART_ResizeRight" Width="8" HorizontalAlignment="Right"
+                                VerticalAlignment="Stretch" Background="Transparent" Cursor="SizeWestEast" />
+
+                        <Border x:Name="PART_ResizeTop" Height="8" HorizontalAlignment="Stretch" VerticalAlignment="Top"
+                                Background="Transparent" Cursor="SizeNorthSouth" />
+
+                        <Border x:Name="PART_ResizeBottom" Height="8" HorizontalAlignment="Stretch"
+                                VerticalAlignment="Bottom" Background="Transparent" Cursor="SizeNorthSouth" />
+
+                        <Border x:Name="PART_ResizeTopLeft" Width="12" Height="12" HorizontalAlignment="Left"
+                                VerticalAlignment="Top" Background="Transparent" Cursor="TopLeftCorner" />
+
+                        <Border x:Name="PART_ResizeTopRight" Width="6" Height="6" HorizontalAlignment="Right"
+                                VerticalAlignment="Top" Background="Transparent" Cursor="TopRightCorner" />
+
+                        <Border x:Name="PART_ResizeBottomLeft" Width="12" Height="12" HorizontalAlignment="Left"
+                                VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomLeftCorner" />
+
+                        <Border x:Name="PART_ResizeBottomRight" Width="12" Height="12" HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

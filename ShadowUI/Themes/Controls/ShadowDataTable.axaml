@@ -1,0 +1,55 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI">
+
+    <!-- ControlTheme for ShadowDataTable: filter + header + rows + pagination -->
+    <ControlTheme x:Key="{x:Type shadowui:ShadowDataTable}" TargetType="shadowui:ShadowDataTable">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- outer wrapper with border/radius from Table.axaml (.table) -->
+                <Border Name="PART_Border" Classes="table" ClipToBounds="True">
+                    <DockPanel LastChildFill="True">
+
+                        <!-- filter -->
+                        <Border Padding="8,6" DockPanel.Dock="Top" BorderBrush="{DynamicResource ShadowBorderBrush}"
+                                BorderThickness="0,0,0,1">
+                            <TextBox Name="PART_FilterBox" Padding="6,4" HorizontalAlignment="Stretch"
+                                    PlaceholderText="{TemplateBinding FilterPlaceholder}" BorderThickness="0"
+                                    Background="Transparent" FontSize="13" />
+                        </Border>
+
+                        <!-- pagination (hidden by default, shown from code-behind) -->
+                        <Border Name="PART_PaginationBar" Padding="8,6" DockPanel.Dock="Bottom" IsVisible="False"
+                                BorderBrush="{DynamicResource ShadowBorderBrush}" BorderThickness="0,1,0,0">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Button Name="PART_PrevButton" Grid.Column="0" Classes="ghost sm"
+                                        Content="{TemplateBinding PrevText}" />
+                                <TextBlock Name="PART_PageInfo" Grid.Column="1" HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" FontSize="12"
+                                        Foreground="{DynamicResource ShadowMutedForegroundBrush}" />
+                                <Button Name="PART_NextButton" Grid.Column="2" Classes="ghost sm"
+                                        Content="{TemplateBinding NextText}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- table area: header + rows -->
+                        <DockPanel LastChildFill="True">
+
+                            <!-- header (ColumnDefinitions are built in code-behind) -->
+                            <Border DockPanel.Dock="Top" Classes="thead">
+                                <Grid Name="PART_HeaderGrid" />
+                            </Border>
+
+                            <!-- data rows -->
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                                <StackPanel Name="PART_RowsPanel" />
+                            </ScrollViewer>
+                        </DockPanel>
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI">
+    <!-- shadcn-style searchable ComboBox -->
+    <ControlTheme x:Key="{x:Type shadowui:SearchableComboBox}" TargetType="shadowui:SearchableComboBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ShadowInputBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusMd}" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource ShadowMutedForegroundBrush}" />
+        <Setter Property="MaxDropDownHeight" Value="384" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="*,Auto">
+                    <Border Name="PART_Border" Grid.ColumnSpan="2" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{DynamicResource ShadowShadowXs}" />
+
+                    <Border Name="PART_FocusRing" Grid.ColumnSpan="2" Margin="{DynamicResource ShadowFocusRingMargin}"
+                            BorderThickness="{DynamicResource ShadowFocusRingThickness}"
+                            CornerRadius="{DynamicResource ShadowRadiusFocusMd}"
+                            BorderBrush="{DynamicResource ShadowFocusRingBrush}" IsVisible="False"
+                            IsHitTestVisible="False" />
+
+                    <TextBlock Name="PlaceholderTextBlock" Grid.Column="0" Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="Center" Text="{TemplateBinding PlaceholderText}"
+                            Foreground="{TemplateBinding PlaceholderForeground}"
+                            IsVisible="{TemplateBinding SelectionBoxItem, Converter={x:Static ObjectConverters.IsNull}}" />
+
+                    <ContentPresenter Name="PART_ContentPresenter" Grid.Column="0" Margin="{TemplateBinding Padding}"
+                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalAlignment="Center" Content="{TemplateBinding SelectionBoxItem}"
+                            ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" />
+
+                    <Path Name="DropDownGlyph" Grid.Column="1" Margin="0,0,12,0" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" Opacity="0.5"
+                            Stroke="{DynamicResource ShadowMutedForegroundBrush}" StrokeThickness="1.5"
+                            StrokeLineCap="Round" StrokeJoin="Round" Data="M0,0 L4.5,4.5 L9,0" />
+
+                    <Popup Name="PART_Popup" Grid.Column="0"
+                            MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                            MaxHeight="{TemplateBinding MaxDropDownHeight}" WindowManagerAddShadowHint="False"
+                            IsLightDismissEnabled="True" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                            PlacementTarget="{TemplateBinding}" Placement="BottomEdgeAlignedLeft" VerticalOffset="4">
+                        <Border Padding="4" Background="{DynamicResource ShadowPopoverBrush}"
+                                BorderBrush="{DynamicResource ShadowBorderBrush}" BorderThickness="1"
+                                CornerRadius="{DynamicResource ShadowRadiusMd}" ClipToBounds="True">
+                            <!-- Grid (Auto,*), not a StackPanel: a vertical StackPanel measures children with
+                                 infinite height, so the ScrollViewer never constrains and the list is clipped by
+                                 the popup's MaxHeight with no scrollbar. The * row bounds the ScrollViewer to the
+                                 remaining popup height, so long lists scroll. -->
+                            <Grid RowDefinitions="Auto,*">
+                                <!-- search field in the popup -->
+                                <TextBox Name="PART_SearchBox" Grid.Row="0" Margin="0,0,0,4"
+                                        PlaceholderText="{TemplateBinding SearchPlaceholder}" />
+                                <!-- results list -->
+                                <ScrollViewer Grid.Row="1" Classes="gutter" HorizontalScrollBarVisibility="Disabled"
+                                        VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter Name="PART_ItemsPresenter"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Popup>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- hover only in dark (bg-input/50); in light the token is Transparent -->
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowInputHoverBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource ShadowRingBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,205 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI">
+
+    <StreamGeometry x:Key="ShadowPasswordRevealData">M11,16c-1.52,0-3.03-.3-4.48-.89C3.65,13.93,1.32,11.6.14,8.73c0-.01,0-.02-.01-.03-.17-.45-.17-.94,0-1.39C2.61,1.28,9.49-1.58,15.48.89c2.87,1.18,5.2,3.51,6.38,6.38.18.48.18.98.01,1.42-1.21,2.94-3.47,5.2-6.36,6.4-1.46.6-2.98.91-4.51.91ZM2,8c.99,2.37,2.91,4.28,5.28,5.26,2.41.99,5.06.99,7.46-.01,2.4-1,4.28-2.88,5.27-5.29-.98-2.32-2.91-4.25-5.3-5.23C9.76.69,4.06,3.05,2,8ZM11,12c-2.21,0-4-1.79-4-4s1.79-4,4-4,4,1.79,4,4-1.79,4-4,4ZM11,6c-1.1,0-2,.9-2,2s.9,2,2,2,2-.9,2-2-.9-2-2-2Z</StreamGeometry>
+    <StreamGeometry x:Key="ShadowPasswordHideData">M19.5,14.84c-.21,0-.43-.07-.61-.21-.44-.34-.52-.97-.18-1.4.54-.69.98-1.45,1.31-2.26-1.66-3.96-5.83-6.41-10.16-5.9-.55.06-1.05-.33-1.11-.88-.06-.55.33-1.05.88-1.11,5.21-.61,10.25,2.33,12.25,7.19.18.48.18.98.01,1.42-.42,1.01-.95,1.92-1.59,2.76-.2.25-.49.39-.79.39ZM21.71,21.71c-.2.19-.45.29-.71.29s-.51-.1-.71-.29l-3.98-3.98c-1.66.85-3.46,1.27-5.29,1.27-.98,0-1.96-.12-2.93-.37-3.04-.78-5.6-2.69-7.2-5.39-.29-.49-.54-1-.75-1.51-.18-.48-.18-.98-.02-1.43.82-1.97,2.15-3.68,3.83-4.93L.29,1.71C-.1,1.32-.1.68.29.29.68-.1,1.32-.1,1.71.29l4.49,4.5,15.51,15.5c.39.39.39,1.03,0,1.42ZM9.56,12.39c.52.53,1.27.72,1.95.54l-2.44-2.44c-.18.65-.01,1.38.49,1.9ZM14.8,16.22l-1.77-1.77c-.63.37-1.33.55-2.03.55-1.05,0-2.09-.41-2.88-1.22-1.28-1.33-1.47-3.29-.57-4.81l-2.18-2.18c-1.49,1.06-2.68,2.55-3.38,4.24.17.36.38.79.62,1.19,1.33,2.24,3.45,3.83,5.97,4.48,2.1.53,4.27.36,6.22-.48Z</StreamGeometry>
+
+    <ControlTheme x:Key="ShadowPasswordTogglerTheme" TargetType="ToggleButton">
+        <Setter Property="Cursor" Value="Arrow" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate TargetType="ToggleButton">
+                <Border Padding="4" Background="Transparent">
+                    <Panel>
+                        <Path Name="RevealIcon" Width="16" Height="12" HorizontalAlignment="Center"
+                                VerticalAlignment="Center" Data="{DynamicResource ShadowPasswordRevealData}"
+                                Fill="{DynamicResource ShadowMutedForegroundBrush}" Stretch="Uniform" />
+                        <Path Name="HideIcon" Width="16" Height="16" HorizontalAlignment="Center"
+                                VerticalAlignment="Center" Data="{DynamicResource ShadowPasswordHideData}"
+                                Fill="{DynamicResource ShadowMutedForegroundBrush}" Stretch="Uniform" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:unchecked /template/ Path#HideIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:checked /template/ Path#RevealIcon">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ShadowInputBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusMd}" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <!-- selection: primary band + inverted text (shadcn selection:bg-primary text-primary-foreground).
+             ShadowAccentBrush (the hover-surface token) is ~invisible here — in Light it is #F4F4F5,
+             indistinguishable from the near-white field. -->
+        <Setter Property="SelectionBrush" Value="{DynamicResource ShadowPrimaryBrush}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource ShadowPrimaryForegroundBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource ShadowForegroundBrush}" />
+        <Setter Property="FocusAdorner" Value="{x:Null}" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Border" MinHeight="{TemplateBinding MinHeight}"
+                            Margin="{DynamicResource ShadowFocusRingReserve}" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}" BoxShadow="{DynamicResource ShadowShadowXs}">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                            <!-- inner-left slot (icon inside the field). Pad it off the rounded corner and
+                                 collapse it when empty so a plain TextBox keeps its 12px text inset unchanged. -->
+                            <ContentPresenter Name="PART_InnerLeftContent" Grid.Column="0" Margin="12,0,0,0"
+                                    VerticalAlignment="Center" Content="{TemplateBinding InnerLeftContent}"
+                                    IsVisible="{TemplateBinding InnerLeftContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <ScrollViewer Name="PART_ScrollViewer" Grid.Column="1"
+                                    AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                                    BringIntoViewOnFocusChange="{TemplateBinding (ScrollViewer.BringIntoViewOnFocusChange)}"
+                                    HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                    IsScrollChainingEnabled="{TemplateBinding (ScrollViewer.IsScrollChainingEnabled)}"
+                                    VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                <Panel>
+                                    <TextBlock Name="PART_Watermark" Margin="{TemplateBinding Padding}"
+                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                            Text="{TemplateBinding Watermark}" IsHitTestVisible="False"
+                                            Foreground="{DynamicResource ShadowMutedForegroundBrush}"
+                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                            TextWrapping="{TemplateBinding TextWrapping}" />
+                                    <shadowui:ShadowTextPresenter Name="PART_TextPresenter"
+                                            Margin="{TemplateBinding Padding}"
+                                            HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                            Text="{TemplateBinding Text, Mode=TwoWay}"
+                                            CaretIndex="{TemplateBinding CaretIndex}"
+                                            CaretBrush="{TemplateBinding CaretBrush}"
+                                            CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                            SelectionStart="{TemplateBinding SelectionStart}"
+                                            SelectionEnd="{TemplateBinding SelectionEnd}"
+                                            SelectionBrush="{TemplateBinding SelectionBrush}"
+                                            SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                            PasswordChar="{TemplateBinding PasswordChar}"
+                                            RevealPassword="{TemplateBinding RevealPassword}"
+                                            TextAlignment="{TemplateBinding TextAlignment}"
+                                            TextWrapping="{TemplateBinding TextWrapping}"
+                                            LineHeight="{TemplateBinding LineHeight}"
+                                            LetterSpacing="{TemplateBinding LetterSpacing}" />
+                                </Panel>
+                            </ScrollViewer>
+                            <ContentPresenter Name="PART_InnerRightContent" Grid.Column="2" Margin="0,4,8,4"
+                                    VerticalAlignment="Center" Content="{TemplateBinding InnerRightContent}" />
+                        </Grid>
+                    </Border>
+                    <!-- Focus ring as a separate border: BoxShadow in Avalonia does not grow
+                         the radius by the spread amount, so the ring corners look "pinched" -->
+                    <Border Name="PART_FocusRing" Margin="0"
+                            BorderThickness="{DynamicResource ShadowFocusRingThickness}"
+                            CornerRadius="{DynamicResource ShadowRadiusFocusMd}"
+                            BorderBrush="{DynamicResource ShadowFocusRingBrush}" IsVisible="False"
+                            IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- watermark: hide when text present, but keep it in layout (Opacity, not IsVisible)
+             so the field reserves the placeholder's width and does not shrink on the first
+             keystroke. An explicit Width still wins (it overrides content sizing). -->
+        <Style Selector="^:not(:empty) /template/ TextBlock#PART_Watermark">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <!-- focus (shadcn inputs have no border hover state) -->
+        <Style Selector="^:focus /template/ Border#PART_Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource ShadowRingBrush}" />
+        </Style>
+        <Style Selector="^:focus /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <!-- error: destructive border always; the ring (destructive/20) only when focused, as in shadcn -->
+        <Style Selector="^:error /template/ Border#PART_Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource ShadowDestructiveBrush}" />
+        </Style>
+        <Style Selector="^:error /template/ Border#PART_FocusRing">
+            <Setter Property="BorderBrush" Value="{DynamicResource ShadowErrorRingBrush}" />
+        </Style>
+        <!-- disabled -->
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <!-- transparent: for nested inputs (NumericUpDown etc.) -->
+        <Style Selector="^.transparent /template/ Border#PART_Border">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
+        </Style>
+        <Style Selector="^.transparent:pointerover /template/ Border#PART_Border">
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^.transparent:focus /template/ Border#PART_Border">
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BoxShadow" Value="0 0 0 0 #00000000" />
+        </Style>
+        <Style Selector="^.transparent /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <!-- textarea: slightly tighter rounding — radius Md on a tall box reads larger than on a 36px field -->
+        <Style Selector="^.textarea">
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="MinHeight" Value="80" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusSm}" />
+        </Style>
+        <!-- textarea focus ring: thinner (2px) — a full 3px ring around a tall box reads heavy.
+             Reserve only 2px: inset PART_Border by 2, ring at Margin=0; outer radius = Sm(6)+2 = Md(8). -->
+        <Style Selector="^.textarea /template/ Border#PART_Border">
+            <Setter Property="Margin" Value="2" />
+        </Style>
+        <Style Selector="^.textarea /template/ Border#PART_FocusRing">
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusMd}" />
+        </Style>
+
+        <!-- otp-cell: fixed 40×40 square. The shared template insets PART_Border by the
+             focus-ring reserve (3px) and keeps the 12,8 padding — on a fixed-size cell that
+             clips the digit and offsets it. Drop the reserve inset (ring goes outward into
+             the 8px inter-cell gap) and zero the empty inner-content margin so the single
+             digit centers (padding is zeroed on the cell itself in OtpInput.cs). -->
+        <Style Selector="^.otp-cell /template/ Border#PART_Border">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <Style Selector="^.otp-cell /template/ Border#PART_FocusRing">
+            <Setter Property="Margin" Value="-3" />
+        </Style>
+        <Style Selector="^.otp-cell /template/ ContentPresenter#PART_InnerRightContent">
+            <Setter Property="Margin" Value="0" />
+        </Style>
+        <!-- subtle highlight on hover -->
+        <Style Selector="^.otp-cell:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowAccentBrush}" />
+        </Style>
+
+        <!-- PasswordReveal: the reveal button appears when there is text -->
+        <Style Selector="^.PasswordReveal[IsReadOnly=False]:not(TextBox:empty) /template/ ContentPresenter#PART_InnerRightContent">
+            <Setter Property="Content">
+                <Template>
+                    <ToggleButton Background="Transparent" ClipToBounds="True"
+                            IsChecked="{Binding $parent[TextBox].RevealPassword, Mode=TwoWay}"
+                            Theme="{StaticResource ShadowPasswordTogglerTheme}" />
+                </Template>
+            </Setter>
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,162 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shadowui="using:ShadowUI">
+    <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ShadowPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource ShadowPrimaryForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusMd}" />
+        <!-- Top padding is 1px less than bottom: with an even content slot the 17px text
+             line rounds downward and sits 1px below optical center; odd slot lands exact. -->
+        <Setter Property="Padding" Value="16,7,16,8" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_Border" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <TransformOperationsTransition Easing="CubicEaseOut" Property="RenderTransform"
+                                        Duration="0:0:0.10" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Name="PART_ContentPresenter" Padding="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Border>
+                    <Border Name="PART_FocusRing" Margin="{DynamicResource ShadowFocusRingMargin}"
+                            BorderThickness="{DynamicResource ShadowFocusRingThickness}"
+                            CornerRadius="{DynamicResource ShadowRadiusFocusMd}"
+                            BorderBrush="{DynamicResource ShadowFocusRingBrush}" IsVisible="False"
+                            IsHitTestVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- states: hover/press tint the background (shadcn bg-primary/90), instant like shadcn v4.
+             No element-level opacity dim — it dims the label too, and an animated dim pulses when
+             the pointer crosses gaps between adjacent buttons. Variant styles below override. -->
+        <Style Selector="^:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowPrimaryHoverBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowPrimaryHoverBrush}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <!-- bounce: slight scale-down on press (enabled via shadowui:ButtonAssist.Bounce="True") -->
+        <Style Selector="^[(shadowui|ButtonAssist.Bounce)=True]:pressed /template/ Border#PART_Border">
+            <Setter Property="RenderTransform" Value="scale(0.94)" />
+        </Style>
+
+        <!-- sizes -->
+        <Style Selector="^.sm">
+
+            <Setter Property="Padding" Value="12,5,12,6" />
+        </Style>
+
+        <Style Selector="^.lg">
+
+            <Setter Property="Padding" Value="24,7,24,8" />
+        </Style>
+
+        <Style Selector="^.icon">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+
+
+        <!-- variants: mutually exclusive (like shadcn's cva "variant" slot) — combining two
+             variant classes is unsupported, the one defined later in this file wins.
+             For a selected/toggled look on top of any variant use the "active" class below. -->
+        <Style Selector="^.secondary">
+            <Setter Property="Background" Value="{DynamicResource ShadowSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ShadowSecondaryForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^.secondary:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowSecondaryHoverBrush}" />
+        </Style>
+        <Style Selector="^.secondary:pressed /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowSecondaryHoverBrush}" />
+        </Style>
+        <Style Selector="^.destructive">
+            <Setter Property="Background" Value="{DynamicResource ShadowDestructiveButtonBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^.destructive:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowDestructiveButtonHoverBrush}" />
+        </Style>
+        <Style Selector="^.destructive:pressed /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowDestructiveButtonHoverBrush}" />
+        </Style>
+        <Style Selector="^.outline">
+            <Setter Property="Background" Value="{DynamicResource ShadowBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ShadowBorderBrush}" />
+        </Style>
+        <Style Selector="^.outline /template/ Border#PART_Border">
+            <Setter Property="BoxShadow" Value="{DynamicResource ShadowShadowXs}" />
+        </Style>
+        <Style Selector="^.outline:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowAccentBrush}" />
+        </Style>
+        <Style Selector="^.outline:pressed /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowAccentBrush}" />
+        </Style>
+        <Style Selector="^.ghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource ShadowForegroundBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="^.ghost:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowAccentBrush}" />
+        </Style>
+        <Style Selector="^.ghost:pressed /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowAccentBrush}" />
+        </Style>
+        <Style Selector="^.link">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource ShadowPrimaryBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="^.link:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="^.link:pressed /template/ Border#PART_Border">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="^.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="TextBlock.TextDecorations" Value="Underline" />
+        </Style>
+
+        <!-- active: persistent selected state (active tab, toggled tool button). Declared after
+             every variant so it reliably wins regardless of Classes order — e.g. "ghost active". -->
+        <Style Selector="^.active">
+            <Setter Property="Background" Value="{DynamicResource ShadowAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ShadowAccentForegroundBrush}" />
+        </Style>
+        <Style Selector="^.active:pointerover /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowAccentBrush}" />
+        </Style>
+        <Style Selector="^.active:pressed /template/ Border#PART_Border">
+            <Setter Property="Background" Value="{DynamicResource ShadowAccentBrush}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

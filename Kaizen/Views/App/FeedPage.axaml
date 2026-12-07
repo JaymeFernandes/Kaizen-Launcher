@@ -1,11 +1,72 @@
 <UserControl x:Class="Kaizen.Views.App.FeedPage" xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:shadowcn="using:ShadowUI"
-        d:DesignWidth="800" d:DesignHeight="450" mc:Ignorable="d">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:shadowcn="using:ShadowUI"
+             d:DesignWidth="800" d:DesignHeight="450" mc:Ignorable="d">
     <Border Padding="10">
-        <StackPanel>
-            
-        </StackPanel>
+        <Grid RowDefinitions="200 auto auto" Margin="">
+            <Border Grid.Row="0" Background="DimGray" Margin="0 0 0 20">
+                <StackPanel Orientation="Horizontal" Spacing="20">
+                    <Image Source="{SvgImage avares://Kaizen/Assets/kaizen-logo.svg}" Width="80" />
+                    <StackPanel>
+                        <TextBlock Classes="h1" Text="Catálogo de lojas" />
+                        <TextBlock Classes="h3" Text="Acesse Suas Lojas Favoritas em um só lugar" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <Grid Grid.Row="1">
+                <StackPanel Spacing="20" Orientation="Horizontal" HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <Border Width="250" Height="250" Background="Black" ClipToBounds="True" CornerRadius="10">
+                        <StackPanel Margin="20" Spacing="20">
+                            <Image Source="{SvgImage avares://Kaizen/Assets/epic.svg}" Width="100" Height="100" />
+                            <DockPanel HorizontalSpacing="5">
+                                <Border DockPanel.Dock="Left" Width="1" Height="" Background="white" />
+                                <TextBlock Classes="h4" DockPanel.Dock="Top" Text="Epic Games Store" />
+                                <TextBlock Classes="p" Text="Jogos incríveis toda semana" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="250" Height="250" Background="Purple" ClipToBounds="True" CornerRadius="10">
+                        <StackPanel Margin="20" Spacing="20">
+                            <Image Source="{SvgImage avares://Kaizen/Assets/gog.svg}" Width="100" Height="100" />
+                            <DockPanel HorizontalSpacing="5">
+                                <Border DockPanel.Dock="Left" Width="1" Height="" Background="white" />
+                                <TextBlock Classes="h4" DockPanel.Dock="Top" Text="Epic Games Store" />
+                                <TextBlock Classes="p" Text="Jogos incríveis toda semana" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="250" Height="250" Background="HotPink" CornerRadius="10">
+                        <StackPanel Margin="20" Spacing="20">
+                            <Image Source="{SvgImage avares://Kaizen/Assets/itchio.svg}" Width="100" Height="100" />
+                            <DockPanel HorizontalSpacing="5">
+                                <Border DockPanel.Dock="Left" Width="1" Height="" Background="white" />
+                                <TextBlock Classes="h4" DockPanel.Dock="Top" Text="Epic Games Store" />
+                                <TextBlock Classes="p" Text="Jogos incríveis toda semana" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Width="250" Height="250" Background="Plum" ClipToBounds="True" CornerRadius="10">
+                        <StackPanel Margin="20" Spacing="20">
+                            <Image Source="{SvgImage avares://Kaizen/Assets/luna.svg}" Width="100" Height="100" />
+                            <DockPanel HorizontalSpacing="5">
+                                <Border DockPanel.Dock="Left" Width="1" Height="" Background="white" />
+                                <TextBlock Classes="h4" DockPanel.Dock="Top" Text="Epic Games Store" />
+                                <TextBlock Classes="p" Text="Jogos incríveis toda semana" TextWrapping="Wrap" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <Grid Grid.Row="2">
+                <StackPanel Height="200">
+                    <TextBlock Classes="h1" Text="Promoções" />
+                    <Border Background="White" Height="250">
+                        <TextBlock Text="404 not found" Foreground="Black" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
     </Border>
 </UserControl>

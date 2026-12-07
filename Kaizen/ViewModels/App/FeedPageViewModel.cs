@@ -7,8 +7,14 @@ public partial class FeedPageViewModel : MainScreenRoutable, IActivatableViewMod
 {
     public FeedPageViewModel(IMainScreen screen) : base(screen)
     {
-        
+
     }
+
+
+
+
+
+
 
     public ViewModelActivator Activator { get; } = new();
 }

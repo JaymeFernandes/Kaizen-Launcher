@@ -1,0 +1,41 @@
+<UserControl x:Class="Kaizen.Views.App.Browser.BrowserPage" xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:Kaizen.ViewModels.App.Browser" mc:Ignorable="d" d:DesignWidth="800"
+    x:DataType="vm:BrowserPageViewModel" d:DesignHeight="450">
+    <Grid RowDefinitions="Auto, *" Margin="0, 40, 0, 0">
+        <Border Padding="20">
+            <Grid ColumnDefinitions="Auto, *, Auto" ColumnSpacing="40">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Button Classes="icon ghost">
+                        <LucideIcon Kind="ArrowLeft" Size="16" />
+                    </Button>
+
+                    <Button Classes="icon ghost">
+                        <LucideIcon Kind="ArrowRight" Size="16" />
+                    </Button>
+
+                    <Button Classes="icon ghost">
+                        <LucideIcon Kind="RefreshCw" Size="16" />
+                    </Button>
+
+                    <Button Classes="icon ghost">
+                        <LucideIcon Kind="House" Size="16" />
+                    </Button>
+                </StackPanel>
+
+                <Border Grid.Column="1" Padding="20, 10" Background="{DynamicResource ShadowCardBrush}"
+                    ClipToBounds="True" CornerRadius="10">
+                    <TextBlock Text="{Binding Url}" />
+                </Border>
+
+                <Button Grid.Column="2" Classes="icon ghost"
+                        Command="{Binding RoolBackCommand}">
+                    <LucideIcon Kind="X" Size="16" />
+                </Button>
+            </Grid>
+        </Border>
+
+        <ContentControl   Grid.Row="1" Content="{Binding Content}"/>
+    </Grid>
+</UserControl>

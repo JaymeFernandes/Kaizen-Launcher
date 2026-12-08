@@ -6,6 +6,7 @@ using Kaizen.Core.Interfaces.ViewHost;
 using Kaizen.Extensions;
 using Kaizen.ViewModels;
 using Kaizen.Views.App;
+using Kaizen.Views.App.Browser;
 using Kaizen.Views.App.Details;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI.Avalonia.Splat;
@@ -35,6 +36,7 @@ sealed class Program
                     services.AddSingleton<IMainScreen, MainViewModel>();
 
                     services.AddReactivePage<FeedPage>();
+                    services.AddReactivePage<BrowserPage>();
                     services.AddReactivePage<LibraryPage>();
                     services.AddReactivePage<DetailsPage>();
                 },

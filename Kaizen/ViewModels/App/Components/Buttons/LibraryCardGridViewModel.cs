@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using Kaizen.Core.Interfaces.ViewHost;
 using Kaizen.Core.Models.Apps;
 using Kaizen.ViewModels.App.Details;
@@ -16,6 +17,9 @@ public partial class LibraryCardGridViewModel : ViewModelBase
     
     [Reactive]
     private LocalGameObject? _game = new();
+
+    [Reactive]
+    private Bitmap? _bitmap;
 
     private ObservableAsPropertyHelper<string>? _imageHelper;
     public string Image => _imageHelper?.Value ?? "";

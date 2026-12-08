@@ -66,8 +66,11 @@ public class LocalGameManager : IGameManager
             game.LibraryCapsule = path;
         }
 
+
+
         if (game.Images is { Count: > 0 } images)
         {
+            var items = images.ToArray();
 
             await Parallel.ForEachAsync(
                 images.Select((url, index) => (url, index)),
@@ -85,7 +88,11 @@ public class LocalGameManager : IGameManager
                         item.url,
                         destination,
                         token);
+
+                    items[item.index] = destination;
                 });
+
+            game.Images = items;
         }
 
         var file = MemoryPackSerializer.Serialize(game);
@@ -111,7 +118,7 @@ public class LocalGameManager : IGameManager
         return Task.FromResult(!File.Exists(prefixGamePath));
     }
 
-    public Task RefreshAsync()
+    public async Task RefreshAsync()
     {
         Initialize();
 
@@ -124,7 +131,8 @@ public class LocalGameManager : IGameManager
             if (!File.Exists(file))
                 continue;
 
-            var game = MemoryPackSerializer.Deserialize<LocalGameObject>(File.ReadAllBytes(file));
+            var game = MemoryPackSerializer.Deserialize<LocalGameObject>(
+                await File.ReadAllBytesAsync(file));
 
             if (game == null)
             {
@@ -132,17 +140,90 @@ public class LocalGameManager : IGameManager
                 continue;
             }
 
+            await UpdateGameAsync(game);
+
             Games.Add(game);
         }
-
-        return Task.CompletedTask;
     }
 
-    public Task<bool> UpdateGameAsync(LocalGameObject game)
+    public async Task<bool> UpdateGameAsync(LocalGameObject game)
     {
         Initialize();
 
-        throw new NotImplementedException();
+        var prefixGamePath = Path.Combine(GamePath, $"{game.Id}.bin");
+        var imagesPath = Path.Combine(GameConfigPath, game.Id, "images");
+
+        Directory.CreateDirectory(imagesPath);
+
+        var updated = false;
+
+        if (game.Hero?.StartsWith("https://") == true)
+        {
+            game.Hero = Path.Combine(imagesPath, "hero.png");
+            await DownloadImageAsync(
+                game.Hero,
+                game.Hero);
+            updated = true;
+        }
+
+        if (game.Logo?.StartsWith("https://") == true)
+        {
+            var url = game.Logo;
+            var path = Path.Combine(imagesPath, "logo.png");
+
+            await DownloadImageAsync(url, path);
+
+            game.Logo = path;
+            updated = true;
+        }
+
+        if (game.LibraryCapsule?.StartsWith("https://") == true)
+        {
+            var url = game.LibraryCapsule;
+            var path = Path.Combine(imagesPath, "capsule.png");
+
+            await DownloadImageAsync(url, path);
+
+            game.LibraryCapsule = path;
+            updated = true;
+        }
+
+        if (game.Images is { Count: > 0 } images)
+        {
+            var items = images.ToArray();
+
+            await Parallel.ForEachAsync(
+                items.Select((url, index) => (url, index))
+                    .Where(x => x.url.StartsWith("https://")),
+                new ParallelOptions { MaxDegreeOfParallelism = 8 },
+                async (item, token) =>
+                {
+                    var destination = Path.Combine(
+                        imagesPath,
+                        $"{item.index}.jpg");
+
+                    await DownloadImageAsync(
+                        item.url,
+                        destination,
+                        token);
+
+                    items[item.index] = destination;
+                });
+
+            if (!items.SequenceEqual(images))
+            {
+                game.Images = items;
+                updated = true;
+            }
+        }
+
+        if (!updated)
+            return false;
+
+        var file = MemoryPackSerializer.Serialize(game);
+        await File.WriteAllBytesAsync(prefixGamePath, file);
+
+        return true;
     }
 
     private void Initialize()

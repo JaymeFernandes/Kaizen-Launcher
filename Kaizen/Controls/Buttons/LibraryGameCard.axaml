@@ -68,9 +68,10 @@
             <Panel Grid.Row="0">
                 <Button Padding="0" Classes="clickable" CornerRadius="7" ClipToBounds="True"
                         Command="{Binding OpenDetailsCommand}" CommandParameter="{Binding Game}">
-                    <image:AdvancedImage HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                            Loader="{x:Static loaders:KaizenImageLoader.Landscape}" Source="{Binding Game.Hero}"
-                            Stretch="UniformToFill" CornerRadius="17 17 0 0" />
+                    <Border CornerRadius="17 17 0 0" Padding="0" ClipToBounds="True">
+                        <Image HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Source="{Binding Bitmap}"
+                            Stretch="UniformToFill"  />
+                    </Border>
                 </Button>
 
 

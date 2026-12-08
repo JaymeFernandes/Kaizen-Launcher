@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using Kaizen.Core.Interfaces.ViewHost;
 using Kaizen.Core.Models.Apps;
 using ProMarkdown.Services;
@@ -14,11 +16,14 @@ namespace Kaizen.ViewModels.App.Details;
 
 public partial class DetailsPageViewModel : MainScreenRoutable, IActivatableViewModel
 {
-    [Reactive]
-    private LocalGameObject _game;
+    [Reactive] private LocalGameObject _game;
 
-    [Reactive]
-    private string _details;
+    [Reactive] private string _details;
+
+    [Reactive] private bool _loading;
+
+    [Reactive] private Bitmap? _heroBitmap;
+    [Reactive] private Bitmap? _logoBitmap;
 
     private ObservableAsPropertyHelper<double>? _scoreHelper;
     public double Score => _scoreHelper?.Value ?? 0;
@@ -58,6 +63,15 @@ public partial class DetailsPageViewModel : MainScreenRoutable, IActivatableView
                 .Select(x => x.Description)
                 .InvokeCommand(UpdateDescriptionCommand)
                 .DisposeWith(disponsables);
+
+            using var heroStream = File.OpenRead(Game.Hero);
+            //using var logoStream = File.OpenRead(Game.Logo);
+
+            HeroBitmap = Bitmap.DecodeToWidth(heroStream, 1920);
+            //LogoBitmap = Bitmap.DecodeToWidth(logoStream, 500);
+            
+            HeroBitmap.DisposeWith(disponsables);
+            //LogoBitmap.DisposeWith(disponsables);
         });
     }
 

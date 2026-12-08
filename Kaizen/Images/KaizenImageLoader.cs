@@ -22,23 +22,8 @@ public static class KaizenImageLoader
 
     private static readonly IImageByteCache _buffer = new BufferDiskImageByteCache(Path.Combine(KaizenDir.Cache, "Blobs"), 100);
 
-    private static IImageMemoryCache _bannerCache = new MemoryImageCache(new MemoryImageCacheOptions()
-    {
-        SlidingExpiration = TimeSpan.FromMinutes(10),
-        AbsoluteExpiration = TimeSpan.FromMinutes(20),
-        MaxItems = 8
-    });
-
-    private static IImageMemoryCache _memoryCache = new MemoryImageCache(new MemoryImageCacheOptions()
-    {
-        SlidingExpiration = TimeSpan.FromMinutes(1),
-        AbsoluteExpiration = TimeSpan.FromMinutes(5),
-        MaxItems = 40
-    });
-
     public static readonly IAsyncImageLoader Banner = ImageLoaderPipelineBuilder
         .Uncached()
-        .UseMemoryCache(_bannerCache)
         .UseByteCache(_buffer)
         .UseTransport(new HttpImageTransport(_client))
         .UseDecoder(new CustomBitmapDecode(1920))
@@ -47,7 +32,6 @@ public static class KaizenImageLoader
     public static readonly IAsyncImageLoader Poster = ImageLoaderPipelineBuilder
         .Uncached()
         .UseHttpClient(_client)
-        .UseMemoryCache(_memoryCache)
         .UseByteCache(_buffer)
         .UseTransport(new HttpImageTransport(_client))
         .UseDecoder(new CustomBitmapDecode(300))
@@ -56,10 +40,9 @@ public static class KaizenImageLoader
     public static readonly IAsyncImageLoader Landscape = ImageLoaderPipelineBuilder
         .Uncached()
         .UseHttpClient(_client)
-        .UseMemoryCache(_memoryCache)
         .UseByteCache(_buffer)
         .UseTransport(new HttpImageTransport(_client))
-        .UseDecoder(new CustomBitmapDecode(300))
+        .UseDecoder(new CustomBitmapDecode(600))
         .Build();
 
     private sealed class CustomBitmapDecode : IBitmapDecoder

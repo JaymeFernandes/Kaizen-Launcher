@@ -1,14 +1,14 @@
 <UserControl x:Class="Kaizen.Controls.Caroucel.DetailsCaroucel" xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:vm="using:Kaizen.ViewModels.App.Components.Caroucel" xmlns:image="using:AsyncImageLoader" x:Name="Root"
+    xmlns:vm="using:Kaizen.ViewModels.App.Components.Caroucel"  x:Name="Root"
     mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="900" Container.Name="DetailsContainer"
     Container.Sizing="Width">
     <Grid x:DataType="vm:DetailsCaroucelViewModel" DataContext="{Binding ViewModel, ElementName=Root}"
         RowDefinitions="Auto, Auto">
         <Panel Grid.Row="0" VerticalAlignment="Top">
-            <Carousel x:Name="Caroucel" HorizontalAlignment="Center" SelectedIndex="{Binding Index}"
-                ItemsSource="{Binding Images}">
+            <Carousel x:Name="Caroucel" HorizontalAlignment="Center" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                SelectedIndex="{Binding Index, Mode=TwoWay}" ItemsSource="{Binding Images}">
                 <Carousel.PageTransition>
                     <CompositePageTransition>
                         <PageSlide Orientation="Horizontal" Duration="0:00:0.400" />
@@ -16,8 +16,10 @@
                 </Carousel.PageTransition>
 
                 <Carousel.ItemTemplate>
-                    <DataTemplate x:DataType="x:String">
-                        <image:AdvancedImage CornerRadius="16" Stretch="Uniform" Source="{Binding}" />
+                    <DataTemplate x:DataType="vm:DetailsCaroucelItem">
+                        <Border CornerRadius="16">
+                            <Image Stretch="Uniform" Source="{Binding Image}" />
+                        </Border>
                     </DataTemplate>
                 </Carousel.ItemTemplate>
             </Carousel>
@@ -75,8 +77,10 @@
                         </ItemsControl.ItemsPanel>
 
                         <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="x:String">
-                                <image:AdvancedImage Width="130" MaxHeight="100" CornerRadius="10" Source="{Binding}" />
+                            <DataTemplate DataType="vm:DetailsCaroucelItem">
+                                <Border Padding="0" CornerRadius="10">
+                                    <Image Width="130" MaxHeight="100" Source="{Binding SmallImage}" />
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

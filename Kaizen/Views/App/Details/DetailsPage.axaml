@@ -9,13 +9,14 @@
         <StackPanel Spacing="10">
             <Border Height="500" CornerRadius="10, 10, 0, 0">
                 <Panel>
-                    <image:AdvancedImage Loader="{x:Static loader:KaizenImageLoader.Banner}"
-                        Source="{Binding Game.Hero}" CornerRadius="0, 0, 10, 10" Stretch="UniformToFill" />
+                    <Border CornerRadius="0, 0, 10, 10" ClipToBounds="True">
+                        <Image Source="{Binding HeroBitmap}"
+                               Stretch="UniformToFill"/>
+                    </Border>
 
                     <Border Padding="80">
-                        <image:AdvancedImage Width="400" MaxHeight="300" HorizontalAlignment="Left"
-                            VerticalAlignment="Bottom" Loader="{x:Static loader:KaizenImageLoader.Landscape}"
-                            Source="{Binding Game.Logo}" />
+                        <Image Width="400" MaxHeight="300" HorizontalAlignment="Left"
+                            VerticalAlignment="Bottom" Source="{Binding LogoBitmap}" />
                     </Border>
                 </Panel>
             </Border>

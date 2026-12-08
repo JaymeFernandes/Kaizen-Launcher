@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Kaizen.Core.Models.Apps;
 using Kaizen.ViewModels.App.Components.Buttons;
 using ReactiveUI;
@@ -35,7 +37,15 @@ public partial class LibraryCardGrid : UserControl, IActivatableView
                 .Subscribe(game =>
                 {
                     if (game is not null)
+                    {
                         ViewModel.Game = game;
+
+                        using var stream = File.OpenRead(ViewModel.Image);
+                        ViewModel.Bitmap = Bitmap.DecodeToWidth(stream, 600);
+
+                        ViewModel.Bitmap.DisposeWith(disponsables);
+                    }
+
                 }).DisposeWith(disponsables);
         });
 

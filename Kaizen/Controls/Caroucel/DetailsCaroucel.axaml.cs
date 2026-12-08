@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
@@ -37,20 +38,19 @@ public partial class DetailsCaroucel : UserControl, IActivatableView
                         return;
 
                     foreach (var image in items)
-                        ViewModel.Images.Add(image);
+                        ViewModel.Images.Add(new(image));
 
                     ViewModel.Index = 0;
+
+                    ViewModel.Images.DisposeWith(disponsables);
                 }).DisposeWith(disponsables);
         });
     }
 
-    private void OnThumbnailScrollChanged(
-    object? sender,
-    ScrollChangedEventArgs e)
+    private void OnThumbnailScrollChanged(object? sender, ScrollChangedEventArgs e)
     {
         if (sender is not ScrollViewer scroll)
             return;
-
 
         ViewModel.CanScroll = scroll.ScrollBarMaximum.X > 0;
     }

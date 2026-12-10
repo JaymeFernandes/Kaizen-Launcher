@@ -1,0 +1,40 @@
+{
+  "language": "Español",
+  "description": "Recursos en Español",
+  "cultureName": "es-ES",
+  "Localization": {
+    "Views": {
+      "MainWindow": {
+        "Title": "Kaizen"
+      },
+      "HomeLayout": {
+        "Catalog": "Catálogo",
+        "Library": "Biblioteca",
+        "Downloads": "Descargas",
+        "BigPicture": "Big Picture"
+      },
+      "LibraryPage": {
+        "SearchPlaceholder": "Buscar en la biblioteca",
+        "SortBy": "Ordenar por",
+        "SortByTitle": "Título (A - Z)",
+        "SortByRecentlyPlayed": "Jugados recientemente",
+        "SortByMostPlayed": "Más jugados",
+        "DetailsTabPlaceholder": "Pestaña 2",
+        "AddGameDialogTitle": "Añadir juego",
+        "AddGameDialogPlaceholder": "Diseño"
+      },
+      "DetailsPage": {
+        "Play": "Jugar",
+        "OverviewTab": "Vista general",
+        "AboutThisGame": "Acerca de este juego",
+        "TrophiesTab": "Trofeos",
+        "InformationTab": "Información"
+      }
+    },
+    "Controls": {
+      "KaizenDialog": {
+        "CloseToolTip": "Cerrar"
+      }
+    }
+  }
+}

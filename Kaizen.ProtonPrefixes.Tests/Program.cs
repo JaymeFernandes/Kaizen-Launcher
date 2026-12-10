@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Kaizen.ProtonPrefixes.Execution;
 using Kaizen.ProtonPrefixes.Internal;
 using Kaizen.ProtonPrefixes.Models;
 using Kaizen.ProtonPrefixes.Models.Options;
@@ -24,7 +25,8 @@ internal static class Program
             ("ProtonPrefix enforces Win32 runner support check", TestWin32SupportValidation),
             ("ProtonPrefixManager detects active processes, throws PrefixInUseException, and stops them cleanly", TestActiveProcessDetectionAndStop),
             ("Cancellation terminates process tree cleanly without orphan processes", TestCancellationNoOrphans),
-            ("Steam Linux Runtime wrapping and UMU launcher backend work as expected", TestSteamRuntimeAndUmuBackends)
+            ("Steam Linux Runtime wrapping and UMU launcher backend work as expected", TestSteamRuntimeAndUmuBackends),
+            ("CommandBuilder, CommandConfig, and ProcessRunner separate config from execution cleanly", TestCommandBuilderAndProcessRunner)
         };
 
         foreach ((string name, Func<Task> run) in tests)
@@ -621,6 +623,61 @@ internal static class Program
         Assert(umuRun.StandardOutput.Contains($"UMU_PREFIX={prefix.WinePrefixPath}", StringComparison.Ordinal), "UMU should receive WINEPREFIX.");
         Assert(umuRun.StandardOutput.Contains("UMU_GAMEID=umu-999", StringComparison.Ordinal), "UMU should receive GAMEID.");
         Assert(umuRun.StandardOutput.Contains("UMU_ARGS=/opt/game/Game Launcher.exe|--windowed", StringComparison.Ordinal), "UMU should receive unmangled arguments.");
+    }
+
+    private static async Task TestCommandBuilderAndProcessRunner()
+    {
+        using var temp = new TempDirectory();
+        string scriptPath = Path.Combine(temp.Path, "inspect-command.sh");
+        WriteExecutableScript(
+            scriptPath,
+            """
+            #!/bin/sh
+            echo "PWD=$(pwd)"
+            echo "VAR=${KAIZEN_TEST_VAR:-unset}"
+            echo "ARGS=$*"
+            echo "ERR_LINE" >&2
+            """);
+
+        var builder = new CommandBuilder()
+            .WithFileName(scriptPath)
+            .WithArguments("initial")
+            .WithWorkingDirectory(temp.Path)
+            .WithEnvironmentVariable("KAIZEN_TEST_VAR", "first");
+
+        // Edit builder freely before Build() and verify CommandConfig immutability.
+        CommandConfig firstConfig = builder.Build();
+        builder
+            .WithArguments("-q", "12345", "dll")
+            .WithEnvironmentVariable("KAIZEN_TEST_VAR", "edited");
+
+        AssertEqual(1, firstConfig.Arguments.Count);
+        AssertEqual("initial", firstConfig.Arguments[0]);
+        AssertEqual("first", firstConfig.EnvironmentVariables["KAIZEN_TEST_VAR"]);
+
+        CommandConfig editedConfig = builder.Build();
+        AssertEqual(3, editedConfig.Arguments.Count);
+        AssertEqual("edited", editedConfig.EnvironmentVariables["KAIZEN_TEST_VAR"]);
+
+        var runner = new ProcessRunner();
+        ProtonProcessResult result = await runner.RunAsync(editedConfig, CancellationToken.None);
+
+        Assert(result.Success, "ProcessRunner should run built CommandConfig cleanly.");
+        Assert(result.StandardOutput.Contains($"PWD={temp.Path}", StringComparison.Ordinal), "WorkingDirectory should be applied.");
+        Assert(result.StandardOutput.Contains("VAR=edited", StringComparison.Ordinal), "EnvironmentVariables should be applied.");
+        Assert(result.StandardOutput.Contains("ARGS=-q 12345 dll", StringComparison.Ordinal), "Arguments should be passed in order.");
+        Assert(result.StandardError.Contains("ERR_LINE", StringComparison.Ordinal), "StandardError should be captured when redirected.");
+
+        // Disabling redirection should skip capturing streams without throwing.
+        CommandConfig unredirected = new CommandBuilder(editedConfig)
+            .WithStandardOutputRedirect(false)
+            .WithStandardErrorRedirect(false)
+            .Build();
+
+        ProtonProcessResult quietResult = await runner.RunAsync(unredirected, CancellationToken.None);
+        Assert(quietResult.Success, "Unredirected command should still exit successfully.");
+        AssertEqual(string.Empty, quietResult.StandardOutput);
+        AssertEqual(string.Empty, quietResult.StandardError);
     }
 
     private static string CreateFakeProton(

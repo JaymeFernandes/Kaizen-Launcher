@@ -30,6 +30,7 @@ sealed class Program
             .UseReactiveUIWithMicrosoftDependencyResolver(
                 services =>
                 {
+
                     services.AddHttpClient();
                     
                     services.AddSingleton<IGameManager, LocalGameManager>();

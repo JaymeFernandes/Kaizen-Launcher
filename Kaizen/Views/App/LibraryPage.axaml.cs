@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Kaizen.ViewModels.App;
 using Kaizen.Views.Layouts;
 using ReactiveUI;
@@ -11,6 +13,13 @@ public partial class LibraryPage : ReactiveUserControl<LibraryPageViewModel>
 {
     public LibraryPage()
     {
+        if (Design.IsDesignMode)
+        {
+            InitializeComponent();
+            return;
+        }
+
+
         this.WhenActivated(disponsables =>
         {
             ViewModel.InitializeCommand
@@ -18,7 +27,7 @@ public partial class LibraryPage : ReactiveUserControl<LibraryPageViewModel>
                 .Subscribe()
                 .DisposeWith(disponsables);
         });
-        
+
         InitializeComponent();
     }
 }

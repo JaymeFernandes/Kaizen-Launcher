@@ -10,6 +10,7 @@ namespace Kaizen.ProtonPrefixes.Proton;
 /// </summary>
 public static class ProtonEnvironmentBuilder
 {
+    private const string SessionBusPrefix = "unix:path=";
     /// <summary>
     /// Builds a complete process environment dictionary for the given prefix and Proton installation.
     /// </summary>
@@ -50,7 +51,7 @@ public static class ProtonEnvironmentBuilder
             }
         }
 
-        ProcessRunner.RemoveMissingSessionBus(env);
+        RemoveMissingSessionBus(env);
 
         // Core Proton & Wine prefix paths.
         env["STEAM_COMPAT_DATA_PATH"] = layout.RootPath;
@@ -171,4 +172,26 @@ public static class ProtonEnvironmentBuilder
         ProtonVerb.GetNativePath => "getnativepath",
         _ => throw new ArgumentOutOfRangeException(nameof(verb), verb, "Unsupported Proton verb.")
     };
+
+    private static void RemoveMissingSessionBus(IDictionary<string, string?> environment)
+    {
+        if (!environment.TryGetValue("DBUS_SESSION_BUS_ADDRESS", out string? address) ||
+            string.IsNullOrEmpty(address))
+        {
+            return;
+        }
+
+        if (!address.StartsWith(SessionBusPrefix, StringComparison.Ordinal) || address.Contains(';'))
+        {
+            return;
+        }
+
+        string rest = address[SessionBusPrefix.Length..];
+        int commaIdx = rest.IndexOf(',');
+        string socketPath = commaIdx >= 0 ? rest[..commaIdx] : rest;
+        if (!string.IsNullOrEmpty(socketPath) && !File.Exists(socketPath))
+        {
+            environment.Remove("DBUS_SESSION_BUS_ADDRESS");
+        }
+    }
 }

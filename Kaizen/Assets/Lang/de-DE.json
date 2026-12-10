@@ -1,0 +1,40 @@
+{
+  "language": "Deutsch",
+  "description": "Deutsche Ressourcen",
+  "cultureName": "de-DE",
+  "Localization": {
+    "Views": {
+      "MainWindow": {
+        "Title": "Kaizen"
+      },
+      "HomeLayout": {
+        "Catalog": "Katalog",
+        "Library": "Bibliothek",
+        "Downloads": "Downloads",
+        "BigPicture": "Big Picture"
+      },
+      "LibraryPage": {
+        "SearchPlaceholder": "Bibliothek durchsuchen",
+        "SortBy": "Sortieren nach",
+        "SortByTitle": "Titel (A - Z)",
+        "SortByRecentlyPlayed": "Zuletzt gespielt",
+        "SortByMostPlayed": "Am meisten gespielt",
+        "DetailsTabPlaceholder": "Tab 2",
+        "AddGameDialogTitle": "Spiel hinzufügen",
+        "AddGameDialogPlaceholder": "Design"
+      },
+      "DetailsPage": {
+        "Play": "Spielen",
+        "OverviewTab": "Übersicht",
+        "AboutThisGame": "Über dieses Spiel",
+        "TrophiesTab": "Trophäen",
+        "InformationTab": "Informationen"
+      }
+    },
+    "Controls": {
+      "KaizenDialog": {
+        "CloseToolTip": "Schließen"
+      }
+    }
+  }
+}

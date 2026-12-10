@@ -54,7 +54,7 @@ public partial class FeedPageViewModel : MainScreenRoutable, IActivatableViewMod
                     Image = new SvgImage
                     {
                         Source = SvgSource.Load(
-                            "avares://Kaizen/Assets/epic.svg",
+                            "avares://Kaizen/Assets/Stores/epic.svg",
                             baseUri: null)
                     },
                     Command = OpenEpicGamesCommand
@@ -65,7 +65,7 @@ public partial class FeedPageViewModel : MainScreenRoutable, IActivatableViewMod
                     Image = new SvgImage
                     {
                         Source = SvgSource.Load(
-                            "avares://Kaizen/Assets/gog.svg",
+                            "avares://Kaizen/Assets/Stores/gog.svg",
                             baseUri: null)
                     },
                     Backgroud = Brush.Parse("#c99aff")
@@ -76,7 +76,7 @@ public partial class FeedPageViewModel : MainScreenRoutable, IActivatableViewMod
                     Image = new SvgImage
                     {
                         Source = SvgSource.Load(
-                            "avares://Kaizen/Assets/itchio.svg",
+                            "avares://Kaizen/Assets/Stores/itchio.svg",
                             baseUri: null)
                     },
                     Backgroud = Brush.Parse("#df5a70")
@@ -87,7 +87,7 @@ public partial class FeedPageViewModel : MainScreenRoutable, IActivatableViewMod
                     Image = new SvgImage
                     {
                         Source = SvgSource.Load(
-                            "avares://Kaizen/Assets/luna.svg",
+                            "avares://Kaizen/Assets/Stores/luna.svg",
                             baseUri: null)
                     },
                     Backgroud = Brush.Parse("#e9e6ea")
@@ -112,7 +112,7 @@ public partial class FeedPageViewModel : MainScreenRoutable, IActivatableViewMod
                     Image = new SvgImage
                     {
                         Source = SvgSource.Load(
-                            "avares://Kaizen/Assets/nexus.svg",
+                            "avares://Kaizen/Assets/Stores/nexus.svg",
                             baseUri: null)
                     },
                     Backgroud = Brush.Parse("#fb923c")

@@ -1,0 +1,40 @@
+{
+  "language": "English",
+  "description": "English resources",
+  "cultureName": "en-US",
+  "Localization": {
+    "Views": {
+      "MainWindow": {
+        "Title": "Kaizen"
+      },
+      "HomeLayout": {
+        "Catalog": "Catalog",
+        "Library": "Library",
+        "Downloads": "Downloads",
+        "BigPicture": "Big Picture"
+      },
+      "LibraryPage": {
+        "SearchPlaceholder": "Search library",
+        "SortBy": "Sort by",
+        "SortByTitle": "Title (A - Z)",
+        "SortByRecentlyPlayed": "Recently Played",
+        "SortByMostPlayed": "Most Played",
+        "DetailsTabPlaceholder": "Tab 2",
+        "AddGameDialogTitle": "Add game",
+        "AddGameDialogPlaceholder": "Design"
+      },
+      "DetailsPage": {
+        "Play": "Play",
+        "OverviewTab": "Overview",
+        "AboutThisGame": "About this game",
+        "TrophiesTab": "Trophies",
+        "InformationTab": "Information"
+      }
+    },
+    "Controls": {
+      "KaizenDialog": {
+        "CloseToolTip": "Close"
+      }
+    }
+  }
+}

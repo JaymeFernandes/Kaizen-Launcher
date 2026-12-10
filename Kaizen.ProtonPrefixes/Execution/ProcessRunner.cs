@@ -1,73 +1,48 @@
 using System.Diagnostics;
+using Kaizen.ProtonPrefixes.Internal;
 using Kaizen.ProtonPrefixes.Models;
 
-namespace Kaizen.ProtonPrefixes.Internal;
+namespace Kaizen.ProtonPrefixes.Execution;
 
-internal static class ProcessRunner
+/// <summary>
+/// Executes configured OS commands asynchronously, managing process lifecycle, stream redirection, and cancellation.
+/// </summary>
+public sealed class ProcessRunner : IProcessRunner
 {
-    private const string SessionBusPrefix = "unix:path=";
-
-    public static async Task<ProtonProcessResult> RunAsync(
-        string executable,
-        IReadOnlyList<string> arguments,
-        IReadOnlyDictionary<string, string?> environment,
-        string? workingDirectory,
-        TimeSpan? timeout,
-        CancellationToken cancellationToken)
+    /// <summary>
+    /// Executes the process described by <paramref name="config"/> asynchronously.
+    /// </summary>
+    /// <param name="config">The immutable command configuration to execute.</param>
+    /// <param name="cancellationToken">Token used to cancel execution and terminate the process tree.</param>
+    /// <returns>A <see cref="ProtonProcessResult"/> containing exit code, captured standard output/error, and elapsed duration.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="config"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ProtonProcessException">Thrown when the process fails to start or exceeds its configured timeout.</exception>
+    /// <exception cref="OperationCanceledException">Thrown when execution is cancelled via <paramref name="cancellationToken"/>.</exception>
+    public async Task<ProtonProcessResult> RunAsync(
+        CommandConfig config,
+        CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(executable);
-        ArgumentNullException.ThrowIfNull(arguments);
-        ArgumentNullException.ThrowIfNull(environment);
+        ArgumentNullException.ThrowIfNull(config);
+        cancellationToken.ThrowIfCancellationRequested();
 
-        if (timeout is { } timeoutValue && timeoutValue <= TimeSpan.Zero)
-        {
-            throw new ArgumentOutOfRangeException(nameof(timeout), "Process timeout must be positive.");
-        }
-
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = executable,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            RedirectStandardInput = false,
-            CreateNoWindow = true
-        };
-
-        if (!string.IsNullOrWhiteSpace(workingDirectory) && Directory.Exists(workingDirectory))
-        {
-            startInfo.WorkingDirectory = workingDirectory;
-        }
-
-        foreach (string argument in arguments)
-        {
-            startInfo.ArgumentList.Add(argument);
-        }
-
-        ApplyEnvironment(startInfo, environment);
-
+        ProcessStartInfo startInfo = BuildStartInfo(config);
         using var process = new Process { StartInfo = startInfo };
         var stopwatch = Stopwatch.StartNew();
 
-        try
-        {
-            if (!process.Start())
-            {
-                throw new ProtonProcessException($"Failed to start process '{executable}'.");
-            }
-        }
-        catch (Exception ex) when (ex is not ProtonProcessException)
-        {
-            throw new ProtonProcessException($"Unable to start process '{executable}': {ex.Message}", ex);
-        }
+        StartProcess(process, config.FileName);
 
-        using var timeoutCts = timeout.HasValue ? new CancellationTokenSource(timeout.Value) : null;
+        using var timeoutCts = config.Timeout.HasValue ? new CancellationTokenSource(config.Timeout.Value) : null;
         using var linkedCts = timeoutCts is not null
             ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token)
             : CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 
-        Task<string> stdoutTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
-        Task<string> stderrTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
+        Task<string> stdoutTask = config.RedirectStandardOutput
+            ? process.StandardOutput.ReadToEndAsync(CancellationToken.None)
+            : Task.FromResult(string.Empty);
+
+        Task<string> stderrTask = config.RedirectStandardError
+            ? process.StandardError.ReadToEndAsync(CancellationToken.None)
+            : Task.FromResult(string.Empty);
 
         try
         {
@@ -83,7 +58,7 @@ internal static class ProcessRunner
             if (timeoutCts is not null && timeoutCts.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
             {
                 throw new ProtonProcessException(
-                    $"Process '{executable}' timed out after {timeout!.Value.TotalSeconds:F1}s.",
+                    $"Process '{config.FileName}' timed out after {config.Timeout!.Value.TotalSeconds:F1}s.",
                     exitCode: null,
                     standardOutput: partialStdout,
                     standardError: partialStderr);
@@ -102,44 +77,75 @@ internal static class ProcessRunner
             StandardOutput: stdout,
             StandardError: stderr,
             Duration: stopwatch.Elapsed,
-            Executable: executable,
-            Arguments: arguments.ToArray());
+            Executable: config.FileName,
+            Arguments: config.Arguments);
     }
 
-    public static void RemoveMissingSessionBus(IDictionary<string, string?> environment)
+    private static ProcessStartInfo BuildStartInfo(CommandConfig config)
     {
-        if (!environment.TryGetValue("DBUS_SESSION_BUS_ADDRESS", out string? address) ||
-            string.IsNullOrEmpty(address))
+        var startInfo = new ProcessStartInfo
         {
-            return;
+            FileName = config.FileName,
+            UseShellExecute = false,
+            RedirectStandardOutput = config.RedirectStandardOutput,
+            RedirectStandardError = config.RedirectStandardError,
+            RedirectStandardInput = config.RedirectStandardInput,
+            CreateNoWindow = config.CreateNoWindow
+        };
+
+        if (!string.IsNullOrWhiteSpace(config.WorkingDirectory) && Directory.Exists(config.WorkingDirectory))
+        {
+            startInfo.WorkingDirectory = config.WorkingDirectory;
         }
 
-        if (!address.StartsWith(SessionBusPrefix, StringComparison.Ordinal) || address.Contains(';'))
+        foreach (string argument in config.Arguments)
         {
-            return;
+            startInfo.ArgumentList.Add(argument);
         }
 
-        string rest = address[SessionBusPrefix.Length..];
-        int commaIdx = rest.IndexOf(',');
-        string socketPath = commaIdx >= 0 ? rest[..commaIdx] : rest;
-        if (!string.IsNullOrEmpty(socketPath) && !File.Exists(socketPath))
+        ApplyEnvironment(startInfo, config);
+        return startInfo;
+    }
+
+    private static void StartProcess(Process process, string fileName)
+    {
+        try
         {
-            environment.Remove("DBUS_SESSION_BUS_ADDRESS");
+            if (!process.Start())
+            {
+                throw new ProtonProcessException($"Failed to start process '{fileName}'.");
+            }
+        }
+        catch (Exception ex) when (ex is not ProtonProcessException)
+        {
+            throw new ProtonProcessException($"Unable to start process '{fileName}': {ex.Message}", ex);
         }
     }
 
-    private static void ApplyEnvironment(ProcessStartInfo startInfo, IReadOnlyDictionary<string, string?> environment)
+    private static void ApplyEnvironment(ProcessStartInfo startInfo, CommandConfig config)
     {
-        // Start from explicit dictionary by clearing inherited values first so removals
-        // (such as WINEARCH or stale DBUS_SESSION_BUS_ADDRESS) take effect cleanly.
-        startInfo.Environment.Clear();
-        foreach (KeyValuePair<string, string?> entry in environment)
+        if (!config.InheritEnvironment)
+        {
+            // Clear inherited values first so explicit removals (such as WINEARCH or stale DBUS_SESSION_BUS_ADDRESS) take effect cleanly.
+            startInfo.Environment.Clear();
+        }
+
+        foreach (KeyValuePair<string, string?> entry in config.EnvironmentVariables)
         {
             if (string.IsNullOrEmpty(entry.Key) ||
                 entry.Key.Contains('\0') ||
-                entry.Key.Contains('=') ||
-                entry.Value is null)
+                entry.Key.Contains('='))
             {
+                continue;
+            }
+
+            if (entry.Value is null)
+            {
+                if (config.InheritEnvironment)
+                {
+                    startInfo.Environment.Remove(entry.Key);
+                }
+
                 continue;
             }
 
@@ -169,6 +175,7 @@ internal static class ProcessRunner
             {
                 _ = LinuxNative.TrySendSignal(childPid, LinuxNative.SIGTERM);
             }
+
             _ = LinuxNative.TrySendSignal(rootPid, LinuxNative.SIGTERM);
 
             using var graceCts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
@@ -188,6 +195,7 @@ internal static class ProcessRunner
                 }
 
                 process.Kill(entireProcessTree: true);
+
                 using var killWaitCts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
                 try
                 {

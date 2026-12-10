@@ -51,6 +51,12 @@ public class Dialog : ContentControl
 
     public static readonly StyledProperty<bool> OverlayProperty =
         AvaloniaProperty.Register<Dialog, bool>(nameof(Overlay), defaultValue: true);
+
+    public static readonly StyledProperty<double> ScrimWidthProperty =
+        AvaloniaProperty.Register<Dialog, double>(nameof(ScrimWidth));
+
+    public static readonly StyledProperty<double> ScrimHeightProperty =
+        AvaloniaProperty.Register<Dialog, double>(nameof(ScrimHeight));
 #pragma warning restore CS1591
 
     /// <summary>Whether the dialog is open.</summary>
@@ -92,6 +98,12 @@ public class Dialog : ContentControl
     /// <summary>Whether the dimming scrim behind the card is shown. Default true; false keeps the dialog modal but transparent.</summary>
     public bool Overlay { get => GetValue(OverlayProperty); set => SetValue(OverlayProperty, value); }
 
+    /// <summary>Current scrim width, synced to the OverlayLayer bounds.</summary>
+    public double ScrimWidth { get => GetValue(ScrimWidthProperty); set => SetValue(ScrimWidthProperty, value); }
+
+    /// <summary>Current scrim height, synced to the OverlayLayer bounds.</summary>
+    public double ScrimHeight { get => GetValue(ScrimHeightProperty); set => SetValue(ScrimHeightProperty, value); }
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Dialog);
 
@@ -113,6 +125,7 @@ public class Dialog : ContentControl
     private Panel? _root;
     private Border? _scrim;
     private OverlayLayer? _overlay;
+    private IDisposable? _overlayBoundsSub;
 
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -173,19 +186,35 @@ public class Dialog : ContentControl
 
         if (!ReferenceEquals(_overlay, layer))
         {
+            _overlayBoundsSub?.Dispose();
             _overlay?.Children.Remove(_scrim);
             _overlay = layer;
+            _overlayBoundsSub = _overlay.GetObservable(BoundsProperty)
+                .Subscribe(new BoundsObserver(_ => UpdateScrimSize()));
         }
 
         if (!_overlay.Children.Contains(_scrim))
             _overlay.Children.Add(_scrim);
+
+        UpdateScrimSize();
     }
 
     private void DetachScrim()
     {
         if (_scrim is not null)
             _overlay?.Children.Remove(_scrim);
+        _overlayBoundsSub?.Dispose();
+        _overlayBoundsSub = null;
         _overlay = null;
+    }
+
+    private void UpdateScrimSize()
+    {
+        if (_overlay is null)
+            return;
+
+        SetCurrentValue(ScrimWidthProperty, _overlay.Bounds.Width);
+        SetCurrentValue(ScrimHeightProperty, _overlay.Bounds.Height);
     }
 
     private void ApplyOpenState()
@@ -221,4 +250,13 @@ public class Dialog : ContentControl
 
     /// <summary>Close the dialog.</summary>
     public void Close() => SetCurrentValue(IsOpenProperty, false);
+
+    private sealed class BoundsObserver : IObserver<Rect>
+    {
+        private readonly Action<Rect> _onNext;
+        public BoundsObserver(Action<Rect> onNext) => _onNext = onNext;
+        public void OnCompleted() { }
+        public void OnError(Exception error) { }
+        public void OnNext(Rect value) => _onNext(value);
+    }
 }

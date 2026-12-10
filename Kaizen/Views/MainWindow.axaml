@@ -1,7 +1,7 @@
 <Window x:Class="Kaizen.Views.MainWindow" xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:view="using:Kaizen.Views"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" Title="Hydra Launcher" Width="1280"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" Title="Kaizen" Width="1280"
         Height="730" d:DesignWidth="800" d:DesignHeight="450" mc:Ignorable="d" Icon="/Assets/kaizen-icon.ico">
     <view:MainView />
 </Window>

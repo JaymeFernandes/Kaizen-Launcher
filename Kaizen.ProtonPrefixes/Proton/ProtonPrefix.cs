@@ -1,3 +1,4 @@
+using Kaizen.ProtonPrefixes.Execution;
 using Kaizen.ProtonPrefixes.Internal;
 using Kaizen.ProtonPrefixes.Models;
 using Kaizen.ProtonPrefixes.Models.Options;
@@ -12,6 +13,7 @@ public partial class ProtonPrefix
     private readonly ProtonDiscovery _discovery;
     private readonly ProtonPrefixManagerOptions _managerOptions;
     private readonly PrefixArchitecture _requestedArchitecture;
+    private readonly IProcessRunner _processRunner;
 
     /// <summary>
     /// Initializes a new <see cref="ProtonPrefix"/> instance for an existing or newly created prefix path.
@@ -37,12 +39,14 @@ public partial class ProtonPrefix
         ProtonDiscovery discovery,
         ProtonInstallation? proton,
         ProtonPrefixManagerOptions managerOptions,
-        PrefixArchitecture requestedArchitecture)
+        PrefixArchitecture requestedArchitecture,
+        IProcessRunner? processRunner = null)
     {
         Layout = layout ?? throw new ArgumentNullException(nameof(layout));
         _discovery = discovery ?? throw new ArgumentNullException(nameof(discovery));
         _managerOptions = managerOptions ?? throw new ArgumentNullException(nameof(managerOptions));
         _requestedArchitecture = requestedArchitecture;
+        _processRunner = processRunner ?? new ProcessRunner();
         Proton = proton ?? TryResolveConfiguredProton(layout);
     }
 
@@ -185,24 +189,25 @@ public partial class ProtonPrefix
                 ["PATH"] = Environment.GetEnvironmentVariable("PATH") ?? "/usr/bin:/bin"
             };
 
+            var wineserverBuilder = new CommandBuilder()
+                .WithFileName(wineserverBin)
+                .WithWorkingDirectory(Layout.WinePrefixPath)
+                .WithEnvironmentVariables(env)
+                .WithInheritEnvironment(false)
+                .WithTimeout(TimeSpan.FromSeconds(10));
+
             try
             {
                 string killFlag = force ? "-k9" : "-k";
-                _ = await ProcessRunner.RunAsync(
-                    wineserverBin,
-                    [killFlag],
-                    env,
-                    Layout.WinePrefixPath,
-                    TimeSpan.FromSeconds(10),
-                    cancellationToken).ConfigureAwait(false);
+                CommandConfig killCommand = wineserverBuilder
+                    .WithArguments(killFlag)
+                    .Build();
+                _ = await _processRunner.RunAsync(killCommand, cancellationToken).ConfigureAwait(false);
 
-                _ = await ProcessRunner.RunAsync(
-                    wineserverBin,
-                    ["-w"],
-                    env,
-                    Layout.WinePrefixPath,
-                    TimeSpan.FromSeconds(10),
-                    cancellationToken).ConfigureAwait(false);
+                CommandConfig waitCommand = wineserverBuilder
+                    .WithArguments("-w")
+                    .Build();
+                _ = await _processRunner.RunAsync(waitCommand, cancellationToken).ConfigureAwait(false);
             }
             catch (ProtonProcessException)
             {

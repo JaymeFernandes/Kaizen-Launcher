@@ -1,0 +1,40 @@
+{
+  "language": "Português (Brasil)",
+  "description": "Recursos em Português do Brasil",
+  "cultureName": "pt-BR",
+  "Localization": {
+    "Views": {
+      "MainWindow": {
+        "Title": "Kaizen"
+      },
+      "HomeLayout": {
+        "Catalog": "Catálogo",
+        "Library": "Biblioteca",
+        "Downloads": "Downloads",
+        "BigPicture": "Big Picture"
+      },
+      "LibraryPage": {
+        "SearchPlaceholder": "Pesquisar na biblioteca",
+        "SortBy": "Ordenar por",
+        "SortByTitle": "Título (A - Z)",
+        "SortByRecentlyPlayed": "Jogados Recentemente",
+        "SortByMostPlayed": "Mais Jogados",
+        "DetailsTabPlaceholder": "Aba 2",
+        "AddGameDialogTitle": "Adicionar jogo",
+        "AddGameDialogPlaceholder": "Design"
+      },
+      "DetailsPage": {
+        "Play": "Jogar",
+        "OverviewTab": "Visão geral",
+        "AboutThisGame": "Sobre este jogo",
+        "TrophiesTab": "Troféus",
+        "InformationTab": "Informações"
+      }
+    },
+    "Controls": {
+      "KaizenDialog": {
+        "CloseToolTip": "Fechar"
+      }
+    }
+  }
+}

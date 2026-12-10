@@ -6,11 +6,14 @@ using ReactiveUI.Binding;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 
 namespace Kaizen.ViewModels.App.Browser;
 
 public partial class BrowserPageViewModel : MainScreenRoutable
 {
+    
+    
     [Reactive] private Uri _url;
     [Reactive] private NativeWebView _content;
 

@@ -1,0 +1,74 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:kaizen="https://Kaizen.gg"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ControlTheme x:Key="{x:Type kaizen:KaizenDialog}"
+                  TargetType="kaizen:KaizenDialog">
+        <Setter Property="ZIndex" Value="1000" />
+        <Setter Property="Background" Value="{DynamicResource ShadowBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource ShadowBorderBrush}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource ShadowRadiusLg}" />
+        <Setter Property="BorderThickness" Value="1" />
+
+        <Setter Property="CardWidth" Value="750" />
+        <Setter Property="CardHeight" Value="500" />
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Scrim" Background="#99000000"
+                        Opacity="0" IsHitTestVisible="False">
+                    <Border.Transitions>
+                        <Transitions>
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                        </Transitions>
+                    </Border.Transitions>
+
+                    <Border HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Width="{TemplateBinding CardWidth}"
+                            Height="{TemplateBinding CardHeight}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            BoxShadow="{DynamicResource ShadowShadowMd}">
+                        <Grid VerticalAlignment="Stretch" RowDefinitions="Auto, 1, *, 1, Auto">
+                            <Border Padding="20, 10">
+                                <Grid ColumnDefinitions="*, Auto">
+                                    <StackPanel VerticalAlignment="Center" Spacing="10">
+                                        <ContentPresenter Grid.Column="0"
+                                                      TextElement.FontSize="18" TextElement.FontWeight="SemiBold"
+                                                      TextElement.Foreground="{DynamicResource ShadowForegroundBrush}"
+                                                      IsVisible="{TemplateBinding Title, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                      Content="{TemplateBinding Title}" />
+                                    </StackPanel>
+                                    
+
+
+                                    <Button Grid.Column="1" Name="PART_CloseButton" 
+                                            Classes="ghost icon"
+                                            ToolTip.Tip="Close">
+                                        <LucideIcon Kind="X" Size="20" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <Separator Grid.Row="1" />
+
+                            <ContentPresenter Grid.Row="2" Content="{TemplateBinding Content}" />
+
+                            <Separator IsVisible="{TemplateBinding Footer, 
+                                                Converter={x:Static ObjectConverters.IsNotNull}}"
+                                       Grid.Row="1" />
+
+                            <ContentPresenter IsVisible="{TemplateBinding Footer, 
+                                                Converter={x:Static ObjectConverters.IsNotNull}}" Grid.Row="4"
+                                              Content="{TemplateBinding Footer}" />
+                        </Grid>
+                    </Border>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+</ResourceDictionary>

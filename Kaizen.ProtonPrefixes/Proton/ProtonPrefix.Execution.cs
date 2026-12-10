@@ -1,3 +1,4 @@
+using Kaizen.ProtonPrefixes.Execution;
 using Kaizen.ProtonPrefixes.Internal;
 using Kaizen.ProtonPrefixes.Models;
 using Kaizen.ProtonPrefixes.Models.Options;
@@ -50,35 +51,26 @@ public partial class ProtonPrefix
         ProtonLaunchOptions? options = null,
         CancellationToken cancellationToken = default)
     {
-        options ??= new ProtonLaunchOptions();
-        var runInPrefixOptions = new ProtonLaunchOptions
-        {
-            Verb = ProtonVerb.RunInPrefix,
-            ExecutionBackend = options.ExecutionBackend,
-            UseSteamRuntimeIfAvailable = options.UseSteamRuntimeIfAvailable,
-            InstallPath = options.InstallPath,
-            WorkingDirectory = options.WorkingDirectory,
-            SteamClientInstallPath = options.SteamClientInstallPath,
-            GameId = options.GameId,
-            SteamAppId = options.SteamAppId,
-            Store = options.Store,
-            Architecture = options.Architecture,
-            EnableProtonLog = options.EnableProtonLog,
-            ProtonLogDirectory = options.ProtonLogDirectory,
-            DllOverrides = options.DllOverrides,
-            EnvironmentVariables = options.EnvironmentVariables,
-            Timeout = options.Timeout
-        };
-
+        ProtonLaunchOptions runInPrefixOptions = CloneOptionsWithVerb(options ?? new ProtonLaunchOptions(), ProtonVerb.RunInPrefix);
         return RunAsync(command, arguments, runInPrefixOptions, cancellationToken);
     }
 
-    private async Task<ProtonProcessResult> ExecuteProtonCommandAsync(
+    private Task<ProtonProcessResult> ExecuteProtonCommandAsync(
         ProtonInstallation proton,
         string targetCommand,
         IReadOnlyList<string> arguments,
         ProtonLaunchOptions options,
         CancellationToken cancellationToken)
+    {
+        CommandConfig command = BuildProtonCommand(proton, targetCommand, arguments, options);
+        return _processRunner.RunAsync(command, cancellationToken);
+    }
+
+    private CommandConfig BuildProtonCommand(
+        ProtonInstallation proton,
+        string targetCommand,
+        IReadOnlyList<string> arguments,
+        ProtonLaunchOptions options)
     {
         SteamRuntimeInstallation? runtime = ResolveRuntimeIfRequested(
             proton,
@@ -87,99 +79,118 @@ public partial class ProtonPrefix
             out string? umuLauncher);
 
         Dictionary<string, string?> env = BuildEnvironment(options, proton);
-
-        string executable;
-        var argv = new List<string>();
         string verbString = ProtonEnvironmentBuilder.FormatVerb(options.Verb);
-
-        if (options.ExecutionBackend == ProtonExecutionBackend.UmuLauncher ||
-            (options.ExecutionBackend == ProtonExecutionBackend.Auto &&
-             runtime is null &&
-             proton.RequiredRuntime != SteamLinuxRuntimeKind.None &&
-             umuLauncher is not null))
-        {
-            if (umuLauncher is null)
-            {
-                throw new ProtonInstallationException(
-                    "UMU execution backend was requested, but 'umu-run' was not found on the system.");
-            }
-
-            if (!env.ContainsKey("GAMEID"))
-            {
-                env["GAMEID"] = "umu-default";
-            }
-            if (!env.ContainsKey("UMU_ID"))
-            {
-                env["UMU_ID"] = env["GAMEID"];
-            }
-            if (!env.ContainsKey("STORE"))
-            {
-                env["STORE"] = "none";
-            }
-
-            executable = umuLauncher;
-            if (!string.IsNullOrEmpty(targetCommand))
-            {
-                argv.Add(targetCommand);
-                argv.AddRange(arguments);
-            }
-            else
-            {
-                argv.Add(string.Empty);
-            }
-        }
-        else if (runtime is not null)
-        {
-            BuildRuntimeWrappedInvocation(runtime, proton, verbString, targetCommand, arguments, out executable, argv);
-        }
-        else
-        {
-            executable = proton.ProtonExecutablePath;
-            argv.Add(verbString);
-            if (!string.IsNullOrEmpty(targetCommand))
-            {
-                argv.Add(targetCommand);
-                argv.AddRange(arguments);
-            }
-        }
-
-        string? workingDir = !string.IsNullOrWhiteSpace(options.WorkingDirectory)
+        string workingDir = !string.IsNullOrWhiteSpace(options.WorkingDirectory)
             ? Path.GetFullPath(LinuxNative.ExpandUserHome(options.WorkingDirectory))
             : Layout.RootPath;
 
+        var builder = new CommandBuilder()
+            .WithWorkingDirectory(workingDir)
+            .WithInheritEnvironment(false)
+            .WithTimeout(options.Timeout);
 
-        return await ProcessRunner.RunAsync(
-            executable,
-            argv,
-            env,
-            workingDir,
-            options.Timeout,
-            cancellationToken).ConfigureAwait(false);
-    }
-
-    private static void BuildRuntimeWrappedInvocation(
-       SteamRuntimeInstallation runtime,
-       ProtonInstallation proton,
-       string verbString,
-       string targetCommand,
-       IReadOnlyList<string> arguments,
-       out string executable,
-       List<string> argv)
-    {
-        if (runtime.Kind == SteamLinuxRuntimeKind.Scout)
+        if (ShouldUseUmuBackend(options.ExecutionBackend, runtime, proton, umuLauncher))
         {
-            executable = runtime.EntryPointPath;
-            argv.Add(proton.ProtonExecutablePath);
-            argv.Add(verbString);
-            if (!string.IsNullOrEmpty(targetCommand))
-            {
-                argv.Add(targetCommand);
-                argv.AddRange(arguments);
-            }
-            return;
+            ConfigureUmuCommand(builder, umuLauncher, env, targetCommand, arguments);
+        }
+        else if (runtime is not null)
+        {
+            ConfigureRuntimeWrappedCommand(builder, runtime, proton, verbString, targetCommand, arguments);
+        }
+        else
+        {
+            ConfigureDirectProtonCommand(builder, proton, verbString, targetCommand, arguments);
         }
 
-        executable = runtime.EntryPointPath;
+        return builder
+            .WithEnvironmentVariables(env)
+            .Build();
+    }
+
+    private static bool ShouldUseUmuBackend(
+        ProtonExecutionBackend backend,
+        SteamRuntimeInstallation? runtime,
+        ProtonInstallation proton,
+        string? umuLauncher)
+    {
+        return backend == ProtonExecutionBackend.UmuLauncher ||
+               (backend == ProtonExecutionBackend.Auto &&
+                runtime is null &&
+                proton.RequiredRuntime != SteamLinuxRuntimeKind.None &&
+                umuLauncher is not null);
+    }
+
+    private static void ConfigureUmuCommand(
+        CommandBuilder builder,
+        string? umuLauncher,
+        Dictionary<string, string?> env,
+        string targetCommand,
+        IReadOnlyList<string> arguments)
+    {
+        if (umuLauncher is null)
+        {
+            throw new ProtonInstallationException(
+                "UMU execution backend was requested, but 'umu-run' was not found on the system.");
+        }
+
+        env.TryAdd("GAMEID", "umu-default");
+        env.TryAdd("UMU_ID", env["GAMEID"]);
+        env.TryAdd("STORE", "none");
+
+        builder.WithFileName(umuLauncher);
+
+        if (!string.IsNullOrEmpty(targetCommand))
+        {
+            AppendTargetCommand(builder, targetCommand, arguments);
+        }
+        else
+        {
+            builder.AddArgument(string.Empty);
+        }
+    }
+
+    private static void ConfigureRuntimeWrappedCommand(
+        CommandBuilder builder,
+        SteamRuntimeInstallation runtime,
+        ProtonInstallation proton,
+        string verbString,
+        string targetCommand,
+        IReadOnlyList<string> arguments)
+    {
+        builder.WithFileName(runtime.EntryPointPath);
+
+        if (runtime.Kind != SteamLinuxRuntimeKind.Scout)
+        {
+            builder.AddArguments(BuildRuntimeWrapperArguments(runtime, verbString));
+        }
+
+        builder
+            .AddArgument(proton.ProtonExecutablePath)
+            .AddArgument(verbString);
+
+        AppendTargetCommand(builder, targetCommand, arguments);
+    }
+
+    private static void ConfigureDirectProtonCommand(
+        CommandBuilder builder,
+        ProtonInstallation proton,
+        string verbString,
+        string targetCommand,
+        IReadOnlyList<string> arguments)
+    {
+        builder
+            .WithFileName(proton.ProtonExecutablePath)
+            .AddArgument(verbString);
+
+        AppendTargetCommand(builder, targetCommand, arguments);
+    }
+
+    private static IReadOnlyList<string> BuildRuntimeWrapperArguments(
+        SteamRuntimeInstallation runtime,
+        string verbString)
+    {
+        var wrapperArgs = new List<string>();
+
         if (!string.IsNullOrWhiteSpace(runtime.CommandLineTemplate))
         {
             string[] tokens = runtime.CommandLineTemplate
@@ -188,26 +199,57 @@ public partial class ProtonPrefix
             // First token is the entry-point binary (e.g. "/_v2-entry-point"); append remaining wrapper args.
             for (int i = 1; i < tokens.Length; i++)
             {
-                argv.Add(tokens[i].Replace("%verb%", verbString, StringComparison.Ordinal));
+                wrapperArgs.Add(tokens[i].Replace("%verb%", verbString, StringComparison.Ordinal));
             }
 
-            if (!argv.Contains("--", StringComparer.Ordinal))
+            if (!wrapperArgs.Contains("--", StringComparer.Ordinal))
             {
-                argv.Add("--");
+                wrapperArgs.Add("--");
             }
         }
         else
         {
-            argv.Add($"--verb={verbString}");
-            argv.Add("--");
+            wrapperArgs.Add($"--verb={verbString}");
+            wrapperArgs.Add("--");
         }
 
-        argv.Add(proton.ProtonExecutablePath);
-        argv.Add(verbString);
-        if (!string.IsNullOrEmpty(targetCommand))
+        return wrapperArgs;
+    }
+
+    private static void AppendTargetCommand(
+        CommandBuilder builder,
+        string targetCommand,
+        IReadOnlyList<string> arguments)
+    {
+        if (string.IsNullOrEmpty(targetCommand))
         {
-            argv.Add(targetCommand);
-            argv.AddRange(arguments);
+            return;
         }
+
+        builder
+            .AddArgument(targetCommand)
+            .AddArguments(arguments);
+    }
+
+    private static ProtonLaunchOptions CloneOptionsWithVerb(ProtonLaunchOptions source, ProtonVerb verb)
+    {
+        return new ProtonLaunchOptions
+        {
+            Verb = verb,
+            ExecutionBackend = source.ExecutionBackend,
+            UseSteamRuntimeIfAvailable = source.UseSteamRuntimeIfAvailable,
+            InstallPath = source.InstallPath,
+            WorkingDirectory = source.WorkingDirectory,
+            SteamClientInstallPath = source.SteamClientInstallPath,
+            GameId = source.GameId,
+            SteamAppId = source.SteamAppId,
+            Store = source.Store,
+            Architecture = source.Architecture,
+            EnableProtonLog = source.EnableProtonLog,
+            ProtonLogDirectory = source.ProtonLogDirectory,
+            DllOverrides = source.DllOverrides,
+            EnvironmentVariables = source.EnvironmentVariables,
+            Timeout = source.Timeout
+        };
     }
 }

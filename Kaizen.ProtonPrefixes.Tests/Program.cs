@@ -1,9 +1,15 @@
 using System.Diagnostics;
-using Kaizen.ProtonPrefixes.Execution;
-using Kaizen.ProtonPrefixes.Internal;
-using Kaizen.ProtonPrefixes.Models;
-using Kaizen.ProtonPrefixes.Models.Options;
-using Kaizen.ProtonPrefixes.Proton;
+using Kaizen.ProtonPrefixes.Core.Environment;
+using Kaizen.ProtonPrefixes.Core.Prefixes;
+using Kaizen.ProtonPrefixes.Domain.Enums;
+using Kaizen.ProtonPrefixes.Domain.Exceptions;
+using Kaizen.ProtonPrefixes.Domain.Models;
+using Kaizen.ProtonPrefixes.Domain.Options;
+using Kaizen.ProtonPrefixes.Infrastructure.Discovery;
+using Kaizen.ProtonPrefixes.Infrastructure.Execution;
+using Kaizen.ProtonPrefixes.Infrastructure.Inspection;
+using Kaizen.ProtonPrefixes.Infrastructure.Linux;
+using Kaizen.ProtonPrefixes.Infrastructure.Parsing;
 
 namespace Kaizen.ProtonPrefixes.Tests;
 
@@ -26,7 +32,8 @@ internal static class Program
             ("ProtonPrefixManager detects active processes, throws PrefixInUseException, and stops them cleanly", TestActiveProcessDetectionAndStop),
             ("Cancellation terminates process tree cleanly without orphan processes", TestCancellationNoOrphans),
             ("Steam Linux Runtime wrapping and UMU launcher backend work as expected", TestSteamRuntimeAndUmuBackends),
-            ("CommandBuilder, CommandConfig, and ProcessRunner separate config from execution cleanly", TestCommandBuilderAndProcessRunner)
+            ("CommandBuilder, CommandConfig, and ProcessRunner separate config from execution cleanly", TestCommandBuilderAndProcessRunner),
+            ("CommandBuilder supports %command% templates, quoted user arguments, and sandbox wrapping", TestLaunchTemplatesAndSandboxWrapping)
         };
 
         foreach ((string name, Func<Task> run) in tests)
@@ -199,14 +206,14 @@ internal static class Program
         Directory.CreateDirectory(Path.Combine(pfx, "dosdevices"));
         File.CreateSymbolicLink(Path.Combine(pfx, "dosdevices", "c:"), "../drive_c");
 
-        ProtonPrefixInfo uninit = PrefixInspector.Inspect(compatRoot);
+        ProtonPrefixInfo uninit = PrefixInspector.Default.Inspect(compatRoot);
         AssertEqual(PrefixLayoutKind.ProtonCompatData, uninit.LayoutKind);
         Assert(uninit.IsValid, "Compatdata with pfx/drive_c should be valid.");
         Assert(!uninit.IsInitialized, "Without system.reg/user.reg/kernel32.dll, IsInitialized must be false.");
         AssertEqual("123456", uninit.SteamAppId);
 
         // Passing pfx directly should promote RootPath to compatRoot.
-        ProtonPrefixInfo viaPfx = PrefixInspector.Inspect(pfx);
+        ProtonPrefixInfo viaPfx = PrefixInspector.Default.Inspect(pfx);
         AssertEqual(compatRoot, viaPfx.RootPath);
         AssertEqual(pfx, viaPfx.WinePrefixPath);
 
@@ -217,7 +224,7 @@ internal static class Program
         File.WriteAllText(Path.Combine(compatRoot, "version"), "9.0-4\n");
         File.WriteAllText(Path.Combine(compatRoot, "config_info"), "9.0-4\n/opt/proton/GE-Proton9-20/files/share/fonts/\n/opt/proton/GE-Proton9-20/files/lib/\n/home/user/.local/share/Steam\n");
 
-        ProtonPrefixInfo init = PrefixInspector.Inspect(compatRoot);
+        ProtonPrefixInfo init = PrefixInspector.Default.Inspect(compatRoot);
         Assert(init.IsInitialized, "Prefix with registry hives, kernel32.dll, and dosdevices/c: should be initialized.");
         AssertEqual(PrefixArchitecture.Win64, init.Architecture);
         AssertEqual("9.0-4", init.ProtonVersion);
@@ -227,7 +234,7 @@ internal static class Program
         string umuRoot = Path.Combine(temp.Path, "umu-prefix");
         Directory.CreateDirectory(Path.Combine(umuRoot, "drive_c"));
         File.CreateSymbolicLink(Path.Combine(umuRoot, "pfx"), ".");
-        ProtonPrefixInfo umuInfo = PrefixInspector.Inspect(umuRoot);
+        ProtonPrefixInfo umuInfo = PrefixInspector.Default.Inspect(umuRoot);
         AssertEqual(PrefixLayoutKind.SymlinkedProton, umuInfo.LayoutKind);
         AssertEqual(umuRoot, umuInfo.WinePrefixPath);
         Assert(umuInfo.IsValid, "UMU symlinked prefix should be valid.");
@@ -236,7 +243,7 @@ internal static class Program
         string wineRoot = Path.Combine(temp.Path, "wine-prefix");
         Directory.CreateDirectory(Path.Combine(wineRoot, "drive_c"));
         File.WriteAllText(Path.Combine(wineRoot, "system.reg"), "WINE REGISTRY Version 2\n#arch=win32\n");
-        ProtonPrefixInfo wineInfo = PrefixInspector.Inspect(wineRoot);
+        ProtonPrefixInfo wineInfo = PrefixInspector.Default.Inspect(wineRoot);
         AssertEqual(PrefixLayoutKind.TraditionalWine, wineInfo.LayoutKind);
         AssertEqual(PrefixArchitecture.Win32, wineInfo.Architecture);
 
@@ -246,7 +253,7 @@ internal static class Program
         Directory.CreateDirectory(escapedRoot);
         Directory.CreateDirectory(outsideTarget);
         File.CreateSymbolicLink(Path.Combine(escapedRoot, "pfx"), outsideTarget);
-        ProtonPrefixInfo escapedInfo = PrefixInspector.Inspect(escapedRoot);
+        ProtonPrefixInfo escapedInfo = PrefixInspector.Default.Inspect(escapedRoot);
         Assert(!escapedInfo.IsValid, "Symlinked pfx pointing outside prefix root must fail validation.");
         Assert(escapedInfo.ValidationError is not null, "ValidationError should explain symlink escape.");
 
@@ -266,7 +273,7 @@ internal static class Program
 
         var discovery = new ProtonDiscovery();
         ProtonInstallation proton = discovery.InspectInstallation(protonDir);
-        ProtonPrefixLayout layout = PrefixInspector.DetectLayout(Path.Combine(temp.Path, "my prefix"));
+        ProtonPrefixLayout layout = PrefixInspector.Default.DetectLayout(Path.Combine(temp.Path, "my prefix"));
 
         var baseEnv = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
@@ -680,6 +687,114 @@ internal static class Program
         AssertEqual(string.Empty, quietResult.StandardError);
     }
 
+    private static async Task TestLaunchTemplatesAndSandboxWrapping()
+    {
+        using var temp = new TempDirectory();
+
+        // 1. Verify POSIX-like quoting and escaping in CommandLineParser.
+        IReadOnlyList<string> parsed = CommandLineParser.SplitArguments(
+            "MANGOHUD=1 gamemoderun %command% -dx11 \"--title=My Game\" 'literal spaces' escaped\\ arg");
+        AssertEqual(7, parsed.Count);
+        AssertEqual("MANGOHUD=1", parsed[0]);
+        AssertEqual("gamemoderun", parsed[1]);
+        AssertEqual("%command%", parsed[2]);
+        AssertEqual("-dx11", parsed[3]);
+        AssertEqual("--title=My Game", parsed[4]);
+        AssertEqual("literal spaces", parsed[5]);
+        AssertEqual("escaped arg", parsed[6]);
+
+        bool threwQuoteError = false;
+        try
+        {
+            _ = CommandLineParser.SplitArguments("unclosed \"quote");
+        }
+        catch (FormatException)
+        {
+            threwQuoteError = true;
+        }
+        Assert(threwQuoteError, "Unterminated quote should throw FormatException.");
+
+        // 2. Verify ApplyLaunchTemplate with %command% + KEY=VALUE + WrapWith sandbox layer.
+        CommandConfig wrapped = new CommandBuilder()
+            .WithFileName("/opt/proton/proton")
+            .WithArguments("waitforexitandrun", "/games/Game.exe")
+            .ApplyLaunchTemplate("MANGOHUD=1 gamemoderun -- %command% --windowed \"--save=Slot 1\"")
+            .WrapWith("bwrap", "--unshare-net", "--ro-bind", "/usr", "/usr", "--")
+            .Build();
+
+        AssertEqual("bwrap", wrapped.FileName);
+        AssertEqual("1", wrapped.EnvironmentVariables["MANGOHUD"]);
+        string expectedChain = string.Join("|", new[]
+        {
+            "--unshare-net", "--ro-bind", "/usr", "/usr", "--",
+            "gamemoderun", "--",
+            "/opt/proton/proton", "waitforexitandrun", "/games/Game.exe",
+            "--windowed", "--save=Slot 1"
+        });
+        AssertEqual(expectedChain, string.Join("|", wrapped.Arguments));
+
+        // 3. Verify ApplyLaunchTemplate without %command% appends user arguments directly.
+        CommandConfig plainExtraArgs = new CommandBuilder()
+            .WithFileName("/games/Game.exe")
+            .WithArguments("-base")
+            .ApplyLaunchTemplate("-novid \"--name=Player One\"")
+            .Build();
+        AssertEqual("/games/Game.exe", plainExtraArgs.FileName);
+        AssertEqual("-base|-novid|--name=Player One", string.Join("|", plainExtraArgs.Arguments));
+
+        // 4. End-to-end test inside ProtonPrefix with a mock sandbox + wrapper script and %command%.
+        string wrapperScript = Path.Combine(temp.Path, "fake-wrapper.sh");
+        WriteExecutableScript(
+            wrapperScript,
+            """
+            #!/usr/bin/env python3
+            import os, subprocess, sys
+            print("SANDBOX_ENV=" + os.environ.get("KAIZEN_SANDBOX", ""))
+            sep = sys.argv.index("--")
+            print("SANDBOX_FLAGS=" + "|".join(sys.argv[1:sep]))
+            sys.exit(subprocess.call(sys.argv[sep + 1:]))
+            """);
+
+        string protonDir = CreateFakeProton(
+            Path.Combine(temp.Path, "ProtonTemplate"),
+            displayName: "ProtonTemplate",
+            version: "9.0",
+            requireToolAppId: null,
+            useDistLayout: false,
+            include32BitWine: false);
+
+        var manager = new ProtonPrefixManager(new ProtonPrefixManagerOptions
+        {
+            PrefixesRootPath = Path.Combine(temp.Path, "prefixes"),
+            UseSteamRuntimeIfAvailable = false
+        });
+
+        ProtonPrefix prefix = await manager.CreateAsync(new PrefixOptions
+        {
+            Name = "SandboxGame",
+            ProtonPath = protonDir
+        });
+
+        ProtonProcessResult result = await prefix.RunInPrefixAsync(
+            "echo-args",
+            ["--base-arg"],
+            new ProtonLaunchOptions
+            {
+                LaunchCommandTemplate = $"KAIZEN_SANDBOX=enabled {wrapperScript} --net=none -- %command% --user-flag \"quoted user arg\"",
+                TransformCommand = cmd => new CommandBuilder(cmd)
+                    .WrapWith(wrapperScript, "--outer-sandbox", "--")
+                    .Build()
+            });
+
+        Assert(result.Success, "Sandboxed Proton run with %command% template should succeed.");
+        Assert(result.StandardOutput.Contains("SANDBOX_ENV=enabled", StringComparison.Ordinal), "Leading KEY=VALUE should be applied to environment.");
+        Assert(result.StandardOutput.Contains("SANDBOX_FLAGS=--outer-sandbox", StringComparison.Ordinal), "Outer sandbox wrapper should execute first.");
+        Assert(result.StandardOutput.Contains("SANDBOX_FLAGS=--net=none", StringComparison.Ordinal), "Inner %command% wrapper should execute second.");
+        Assert(result.StandardOutput.Contains("ARG=--base-arg", StringComparison.Ordinal), "Original target argument should be preserved.");
+        Assert(result.StandardOutput.Contains("ARG=--user-flag", StringComparison.Ordinal), "User trailing flag after %command% should be preserved.");
+        Assert(result.StandardOutput.Contains("ARG=quoted user arg", StringComparison.Ordinal), "Quoted user argument after %command% should be preserved intact.");
+    }
+
     private static string CreateFakeProton(
         string rootDir,
         string displayName,
@@ -803,7 +918,7 @@ internal static class Program
             """;
 
         WriteExecutableScript(Path.Combine(rootDir, "proton"), protonScript);
-        return LinuxNative.ResolvePathFollowingSymlinks(rootDir);
+        return LinuxPathUtilities.ResolvePathFollowingSymlinks(rootDir);
     }
 
     private static void WriteExecutableScript(string path, string content)
